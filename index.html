@@ -1,0 +1,2301 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snapmaker U1 macro and G-code reference</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#172330;max-width:1200px;margin:0 auto;padding:28px;background:#fff}h1{font-size:34px;line-height:1.15;margin:0 0 12px}h2{margin-top:34px;border-bottom:2px solid #29556a;padding-bottom:5px}a{color:#245c88}p{max-width:1000px}header{border-bottom:4px solid #24495e;padding-bottom:18px}.metrics{display:flex;gap:28px;flex-wrap:wrap}.metrics strong{font-size:27px;display:block;color:#24495e}aside{background:#f4f6f8;padding:14px;border-left:3px solid #7b8790}input,select{font:inherit;padding:10px;border:1px solid #aebbc5;border-radius:4px;max-width:100%;box-sizing:border-box}input{width:420px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:9px;vertical-align:top;border-bottom:1px solid #d9e0e5;text-align:left;overflow-wrap:anywhere}th{background:#e9eff3}td:first-child{width:31%;font-family:monospace;font-weight:600}td:nth-child(2){font-size:13px;width:12%}code,pre{font-family:ui-monospace,Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:12px;font-size:12px}details{margin:5px 0}summary{cursor:pointer;color:#29556a}.meta{color:#53616c;font-size:13px}nav{columns:2} @media(max-width:600px){body{padding:12px}nav{columns:1}td,th{padding:6px}td:first-child{width:35%}} @media print{.controls{display:none}body{padding:0}tr{break-inside:avoid}}</style></head><body><header><div class="meta">COMMUNITY TECHNICAL REFERENCE</div><h1>Snapmaker U1<br>Macro &amp; G-code reference</h1><p class="meta" style="font-size:15px;font-weight:600;margin:0 0 12px">Compiled by Eric Nelson</p><p>Community reference based on a live Moonraker command registry and loaded configuration from a modified U1. 28 identifiable project-specific commands were omitted; T4–T7 definitions were restored using Snapmaker’s published fluidd.cfg. The remaining 391 entries are a stock-oriented inventory, not a verified complete list for every factory firmware release. The exact installed firmware version was not included.</p><div class="metrics"><div><strong>391</strong>Listed commands</div><div><strong>115</strong>Configuration macros</div><div><strong>171</strong>No help description</div></div></header><p>Macro parameters and defaults are extracted from Jinja templates (defaults can be dynamic or conditional); they are not necessarily safe values. Native command descriptions use registered help, observed calls, published extruder registrations, or name-based interpretation; those are not complete signatures. Commands with no verified interface require source review. Internal stages may assume a particular tool, position, state, or temperature. Do not execute commands merely because they appear here. In particular, calibration, recovery, heater, motor and dock commands can move hardware or change persistent state.</p><aside><b>Important distinction:</b> T0–T3 select the four physical toolheads. T4–T31 are stock logical-tool selectors, not evidence of 32 physical toolheads. INNER_CUTOFF_BASE_DISCARD removes external purge waste using XY moves; it is not an inline filament cutter.</aside><h2>Find a command</h2><div class="controls"><input id="q" placeholder="Search command, description, parameters..." aria-label="Search"><select id="kind"><option value="">All command types</option><option value="macro">Configuration macros</option><option value="native">Other registered commands</option><option value="blank">No registered help</option></select> <span id="count"></span></div><nav><div><a href="#s0">Tool selection and docking (60)</a></div><div><a href="#s1">Filament feeding, unloading and tip formation (43)</a></div><div><a href="#s2">Nozzle cleaning and purge (17)</a></div><div><a href="#s3">Print lifecycle, job state and task mapping (61)</a></div><div><a href="#s4">Heating, cooling and accessories (26)</a></div><div><a href="#s5">Motion, homing and coordinate state (46)</a></div><div><a href="#s6">Bed leveling and probing (36)</a></div><div><a href="#s7">Tool offset calibration (41)</a></div><div><a href="#s8">Flow, pressure advance and resonance calibration (23)</a></div><div><a href="#s9">Power-loss recovery (10)</a></div><div><a href="#s10">Defect detection, diagnostics and system (28)</a></div></nav><section id="s0"><h2>Tool selection and docking <span class="meta">(60)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="0"><td>ACTIVATE_EXTRUDER</td><td>Registered</td><td>Change the active extrusion object; do not assume it performs a physical tool exchange.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><details><summary>Registered help</summary><pre>Change the active extruder</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>ENTER_PARK_POINT_MANUAL_CALIBRATION</td><td>Registered</td><td>Enter or leave the manual dock-position calibration workflow.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXIT_PARK_POINT_MANUAL_CALIBRATION</td><td>Registered</td><td>Enter or leave the manual dock-position calibration workflow.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>GET_EXTRUDER_ACTIVATE_INFO</td><td>Registered</td><td>Query extruder activation information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>GET_EXTRUDER_SWITCH_RECORDER</td><td>Registered</td><td>Read tool-change records.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>MOVE_TO_PARK_CALIBRATION_POINT</td><td>Registered</td><td>Move to the dock calibration point.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>MOVE_TO_XY_IDLE_POSITION_EXTRUDER</td><td>Registered</td><td>Move to the corresponding extruder idle-position routine.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>MOVE_TO_XY_IDLE_POSITION_EXTRUDER X_OFFSET=3.5 Y_OFFSET=50.5 {rawparams}
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER X_OFFSET=-1.5 Y_OFFSET=50.5 {rawparams}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>MOVE_TO_XY_IDLE_POSITION_EXTRUDER1</td><td>Registered</td><td>Move to the corresponding extruder idle-position routine.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>MOVE_TO_XY_IDLE_POSITION_EXTRUDER2</td><td>Registered</td><td>Move to the corresponding extruder idle-position routine.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>MOVE_TO_XY_IDLE_POSITION_EXTRUDER3</td><td>Registered</td><td>Move to the corresponding extruder idle-position routine.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PARK_EXTRUDER</td><td>Registered</td><td>Park the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PARK_EXTRUDER1</td><td>Registered</td><td>Park the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PARK_EXTRUDER2</td><td>Registered</td><td>Park the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PARK_EXTRUDER3</td><td>Registered</td><td>Park the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PICK_EXTRUDER</td><td>Registered</td><td>Pick up the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PICK_EXTRUDER1</td><td>Registered</td><td>Pick up the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PICK_EXTRUDER2</td><td>Registered</td><td>Pick up the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>PICK_EXTRUDER3</td><td>Registered</td><td>Pick up the named physical extruder.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>QUERY_PARK_STA</td><td>Registered</td><td>Report park-detector state.<details><summary>Registered help</summary><pre>Report on the state of a Park Detector</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>RESET_EXTRUDER_MAINTENANCE_COUNT</td><td>Registered</td><td>Reset extruder maintenance counters.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>RESET_EXTRUDER_SWITCH_RECORDER</td><td>Registered</td><td>Reset tool-change records.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_EXTRUDER_BASE_POSITION</td><td>Registered</td><td>Set extruder base position.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><details><summary>Registered help</summary><pre>Set extruder base position</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_EXTRUDER_PARK_POSITION</td><td>Registered</td><td>Set extruder docking coordinates.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><details><summary>Registered help</summary><pre>Set extruder park position</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SET_NOZZLE_DIAMETER</td><td>Registered</td><td>Set configured nozzle diameter.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_NOZZLE_PROPERTIES</td><td>Registered</td><td>Set nozzle properties.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_CHECK_SWITCH_EXTRUDER</td><td>Macro</td><td>Select each physical extruder marked as used in the print task to check switching.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_ACTION_CODE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SET_ACTION_CODE ACTION=PRINT_SWITCH_CHECKING
+{% for i in range(printer.configfile.settings.printer.max_physical_extruder_num) %}
+{% if printer.print_task_config[&#x27;extruders_used&#x27;][i] %}
+T{i} A0
+{% endif %}
+{% endfor %}
+SET_ACTION_CODE ACTION=IDLE</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SWITCH_OF_EXTENDED_EXTRUDER</td><td>Registered</td><td>Resolve a logical extruder index through the extended-extruder switching path.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SWITCH_OF_EXTENDED_EXTRUDER INDEX=4
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=5
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=6
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=7
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=8
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=9
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=10
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=11
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=12
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=13
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=14
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=15
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=16
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=17
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=18
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=19
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=20
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=21
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=22
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=23
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=24
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=25
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=26
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=27
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=28
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=29
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=30
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=31</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>T0</td><td>Registered</td><td>Select a physical toolhead (zero-based index); Snapmaker tool-change handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>T0 A0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>T1</td><td>Registered</td><td>Select a physical toolhead (zero-based index); Snapmaker tool-change handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>T1 A0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>T2</td><td>Registered</td><td>Select a physical toolhead (zero-based index); Snapmaker tool-change handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>T2 A0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>T3</td><td>Registered</td><td>Select a physical toolhead (zero-based index); Snapmaker tool-change handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>T3 A0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>T4</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition (stock-restored)</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=4</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T5</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition (stock-restored)</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=5</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T6</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition (stock-restored)</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=6</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T7</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition (stock-restored)</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=7</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T8</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=8</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T9</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=9</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T10</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=10</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T11</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=11</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T12</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=12</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T13</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=13</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T14</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=14</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T15</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=15</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T16</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=16</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T17</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=17</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T18</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=18</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T19</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=19</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T20</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=20</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T21</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=21</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T22</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=22</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T23</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=23</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T24</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=24</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T25</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=25</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T26</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=26</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T27</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=27</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T28</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=28</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T29</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=29</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T30</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=30</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>T31</td><td>Macro</td><td>Select a logical extruder through the print-task mapping; not an additional physical head on a stock U1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SWITCH_OF_EXTENDED_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SWITCH_OF_EXTENDED_EXTRUDER INDEX=31</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>VERIFY_PARK_POSITION</td><td>Registered</td><td>Verify the configured park position.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><div class="meta">No registered help; full argument contract not established.</div></td></tr></tbody></table></section><section id="s1"><h2>Filament feeding, unloading and tip formation <span class="meta">(43)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="macro" data-blank="0"><td>AUTO_FEEDING</td><td>Macro</td><td>Map physical extruder to feeder module/channel and forward arguments to FEED_AUTO.<div class="meta"><b>Template inputs:</b> EXTRUDER = 999; Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> FEED_AUTO, RESPOND</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_feed_vars = printer[&#x27;gcode_macro _FILAMENT_FEED_VARIABLE&#x27;] | default({}) %}
+{% set extruder = params.EXTRUDER | default(999) | int %}
+{% if filament_feed_vars != {} and
+extruder &gt;= 0 and
+extruder &lt; printer.configfile.settings.printer.max_physical_extruder_num %}
+{% set feed_module_seq = filament_feed_vars.module_sequence[extruder] %}
+{% set feed_channel_seq = filament_feed_vars.channel_sequence[extruder] %}
+FEED_AUTO MODULE={feed_module_seq} CHANNEL={feed_channel_seq} {rawparams}
+{% else %}
+{% if filament_feed_vars == {} %}
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro _FILAMENT_FEED_VARIABLE error!&quot;}&#x27;
+{% else %}
+RESPOND TYPE=error MSG=&#x27;{&quot;extruder error: %d!&quot; % (extruder)}&#x27;
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>AUTO_FEEDING_BATCH</td><td>Macro</td><td>START saves four target temperatures; DOING preheats and invokes auto feeding; other ACTION values end/reset the batch and restore or clear targets.<div class="meta"><b>Template inputs:</b> ACTION = &#x27;&#x27;; EXTRUDER = default_extruder; NEXT_EXTRUDER = default_extruder; Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE, AUTO_FEEDING_PREHEAT, AUTO_FEEDING, M104</div><details><summary>Loaded macro definition</summary><pre>variable_extruder0_temp: 0
+variable_extruder1_temp: 0
+variable_extruder2_temp: 0
+variable_extruder3_temp: 0
+variable_doing: False
+gcode:
+
+{% set action = params.ACTION | default(&#x27;&#x27;) %}
+{% set default_extruder = printer[printer.toolhead.extruder].extruder_index %}
+{% set current_extruder = params.EXTRUDER | default(default_extruder) | int %}
+
+{% if action == &#x27;START&#x27; %}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder0_temp VALUE={printer[&#x27;extruder&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder1_temp VALUE={printer[&#x27;extruder1&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder2_temp VALUE={printer[&#x27;extruder2&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder3_temp VALUE={printer[&#x27;extruder3&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=True
+{% elif action == &#x27;DOING&#x27; %}
+{% if doing == False %}
+{action_raise_error(&#x27;{&quot;coded&quot;: &quot;0002-0531-0000-0024&quot;, &quot;msg&quot;: &quot;auto feeding batch has not yet begun or has already ended&quot;, &quot;action&quot;: &quot;none&quot;}&#x27;)}
+{% else %}
+AUTO_FEEDING_PREHEAT EXTRUDER={current_extruder}
+{% if params.NEXT_EXTRUDER is defined %}
+{% set next_extruder = params.NEXT_EXTRUDER | default(default_extruder) | int %}
+AUTO_FEEDING_PREHEAT EXTRUDER={next_extruder}
+{% endif %}
+{% set extruder_temps = [extruder0_temp, extruder1_temp, extruder2_temp, extruder3_temp] %}
+{% set restore_temp = extruder_temps[current_extruder] %}
+AUTO_FEEDING {rawparams} RESTORE_TEMP={restore_temp}
+{% endif %}
+{% else %}
+{% if doing == True %}
+{% if printer[&#x27;print_stats&#x27;].state == &#x27;paused&#x27; or printer[&#x27;print_stats&#x27;].state == &#x27;printing&#x27; %}
+M104 S{extruder0_temp} T0 A0
+M104 S{extruder1_temp} T1 A0
+M104 S{extruder2_temp} T2 A0
+M104 S{extruder3_temp} T3 A0
+{% else %}
+M104 S0 T0 A0
+M104 S0 T1 A0
+M104 S0 T2 A0
+M104 S0 T3 A0
+{% endif %}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=False
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder0_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder1_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder2_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder3_temp VALUE=0
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>AUTO_FEEDING_PREHEAT</td><td>Macro</td><td>Set preheat for selected tool using loaded-material temperature or supplied temperature and delta.<div class="meta"><b>Template inputs:</b> DELTA = -90; EXTRUDER = default_extruder; TEMP = 140</div><div class="meta"><b>Direct static calls:</b> INNER_HEAT_TO_LOADED_FILAMENT_TEMP</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set default_extruder = printer[printer.toolhead.extruder].extruder_index %}
+{% set extruder = params.EXTRUDER | default(default_extruder) | int %}
+{% set delta = params.DELTA | default(-90) | float %}
+{% if params.TEMP is defined %}
+{% set temp = params.TEMP | default(140)| float %}
+INNER_HEAT_TO_LOADED_FILAMENT_TEMP S={temp} T={extruder} A=0 DELTA={delta}
+{% else %}
+INNER_HEAT_TO_LOADED_FILAMENT_TEMP T={extruder} A=0 DELTA={delta}
+{% endif %}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>CHECK_FILAMENT_RUNOUT</td><td>Registered</td><td>Check for filament runout during printing process.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>CHECK_FILAMENT_RUNOUT SENSOR={runout_sensor_name}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>CONTROL_EXTRUDE_ACTION</td><td>Macro</td><td>Extrude 30 mm at a speed selected by nozzle diameter and filament softness. EXTRUDER selects the profile, not necessarily the active motion queue.<div class="meta"><b>Template inputs:</b> EXTRUDER = extruder_default</div><div class="meta"><b>Direct static calls:</b> M83, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set extruder_default = printer[printer.toolhead.extruder].extruder_index %}
+{% set extruder_index = params.EXTRUDER | default(extruder_default) | int %}
+{% set nozzle_diameter = printer[printer.toolhead.extruder].nozzle_diameter %}
+{% set nozzle_volume_type = printer[printer.toolhead.extruder].nozzle_volume_type %}
+{% if extruder_index == 0 %}
+{% set nozzle_diameter = printer[&#x27;extruder&#x27;].nozzle_diameter %}
+{% set nozzle_volume_type = printer[&#x27;extruder&#x27;].nozzle_volume_type %}
+{% else %}
+{% set nozzle_diameter = printer[&#x27;extruder%d&#x27; % (extruder_index)].nozzle_diameter %}
+{% set nozzle_volume_type = printer[&#x27;extruder%d&#x27; % (extruder_index)].nozzle_volume_type %}
+{% endif %}
+{% set filament_soft = False %}
+{% if printer.print_task_config[&#x27;filament_soft&#x27;][extruder_index] == True %}
+{% set filament_soft = True %}
+{% endif %}
+
+{% if nozzle_diameter &lt; 0.3 %}
+{% if filament_soft == True %}
+M83
+G1 E30 F60
+{% else %}
+M83
+G1 E30 F210
+{% endif %}
+{% else %}
+{% if filament_soft == True %}
+M83
+G1 E30 F200
+{% else %}
+M83
+G1 E30 F300
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>CONTROL_RETRACT_ACTION</td><td>Macro</td><td>Material-, nozzle- and softness-dependent tip-forming extrusion/retraction sequence; ONLY_RETRACT selects a simple 10 mm retract.<div class="meta"><b>Template inputs:</b> EXTRUDER = extruder_default; ONLY_RETRACT = 0; SOFT = filament_soft</div><div class="meta"><b>Direct static calls:</b> M83, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set only_retract = params.ONLY_RETRACT | default(0) | int %}
+{% set extruder_default = printer[printer.toolhead.extruder].extruder_index %}
+{% set extruder_index = params.EXTRUDER | default(extruder_default) | int %}
+{% set nozzle_diameter = printer[printer.toolhead.extruder].nozzle_diameter %}
+{% set nozzle_volume_type = printer[printer.toolhead.extruder].nozzle_volume_type %}
+{% if extruder_index == 0 %}
+{% set nozzle_diameter = printer[&#x27;extruder&#x27;].nozzle_diameter %}
+{% set nozzle_volume_type = printer[&#x27;extruder&#x27;].nozzle_volume_type %}
+{% else %}
+{% set nozzle_diameter = printer[&#x27;extruder%d&#x27; % (extruder_index)].nozzle_diameter %}
+{% set nozzle_volume_type = printer[&#x27;extruder%d&#x27; % (extruder_index)].nozzle_volume_type %}
+{% endif %}
+{% set filament_soft = 0 %}
+{% if printer.print_task_config[&#x27;filament_soft&#x27;][extruder_index] == True %}
+{% set filament_soft = 1 %}
+{% endif %}
+{% set filament_soft = params.SOFT | default(filament_soft) | int %}
+{% set filament_main_type = printer.print_task_config[&#x27;filament_type&#x27;][extruder_index] %}
+{% set filament_sub_type = printer.print_task_config[&#x27;filament_sub_type&#x27;][extruder_index] %}
+
+{% if only_retract == 0 %}
+{% if nozzle_volume_type == &#x27;high_flow&#x27; %}
+{% if nozzle_diameter &gt;= 0.1999 and nozzle_diameter &lt;= 0.2001 %}
+{% if filament_soft != 0 %}
+M83
+G1 E5 F60
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F210
+G1 E3 F300
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% else %}
+{% if filament_soft != 0 %}
+M83
+G1 E5 F600
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F400
+G1 E3 F1500
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% endif %}
+{% else %}
+{% if nozzle_diameter &gt;= 0.1999 and nozzle_diameter &lt;= 0.2001 %}
+{% if filament_main_type == &#x27;PLA&#x27; or
+filament_main_type == &#x27;PETG&#x27; %}
+M83
+G1 E20 F210
+G1 E10 F300
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F1000
+G1 E15 F1500
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+{% elif filament_main_type == &#x27;ABS&#x27; or
+filament_main_type == &#x27;ASA&#x27; %}
+M83
+G1 E20 F210
+G1 E10 F300
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F400
+G1 E15 F900
+G1 E-35 F3300
+G1 E-5 F50
+G1 E-30 F1500
+{% elif filament_soft != 0 %}
+M83
+G1 E5 F60
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F210
+G1 E3 F300
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% elif nozzle_diameter &gt; 0.3999 and nozzle_diameter &lt; 0.4001  %}
+{% if filament_main_type == &#x27;PLA&#x27; or filament_main_type == &#x27;PLA-CF&#x27; or
+filament_main_type == &#x27;PETG&#x27; or filament_main_type == &#x27;PETG-CF&#x27; or filament_main_type == &#x27;PETG-GF&#x27; or
+filament_main_type == &#x27;PA&#x27; or filament_main_type == &#x27;PA-CF&#x27; or filament_main_type == &#x27;PA-GF&#x27; or
+filament_main_type == &#x27;PA6&#x27; or filament_main_type == &#x27;PA6-CF&#x27; or filament_main_type == &#x27;PA6-GF&#x27; or
+filament_main_type == &#x27;PC&#x27; or filament_main_type == &#x27;PC-CF&#x27; or filament_main_type == &#x27;PC-GF&#x27; %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F1000
+G1 E15 F1500
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+{% elif filament_main_type == &#x27;ABS&#x27; or filament_main_type == &#x27;ABS-GF&#x27; or
+filament_main_type == &#x27;ASA&#x27; or filament_main_type == &#x27;ASA-CF&#x27; %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F400
+G1 E15 F900
+G1 E-35 F3300
+G1 E-5 F50
+G1 E-30 F1500
+{% elif filament_soft != 0 %}
+M83
+G1 E5 F600
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F400
+G1 E3 F1500
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% elif nozzle_diameter &gt; 0.5999 and nozzle_diameter &lt; 0.6001  %}
+{% if filament_main_type == &#x27;PLA&#x27; or filament_main_type == &#x27;PLA-CF&#x27; or
+filament_main_type == &#x27;PETG&#x27; or filament_main_type == &#x27;PETG-CF&#x27; or filament_main_type == &#x27;PETG-GF&#x27; or
+filament_main_type == &#x27;PA&#x27; or filament_main_type == &#x27;PA-CF&#x27; or filament_main_type == &#x27;PA-GF&#x27; or
+filament_main_type == &#x27;PA6&#x27; or filament_main_type == &#x27;PA6-CF&#x27; or filament_main_type == &#x27;PA6-GF&#x27; or
+filament_main_type == &#x27;PC&#x27; or filament_main_type == &#x27;PC-CF&#x27; or filament_main_type == &#x27;PC-GF&#x27; %}
+{% if filament_main_type == &#x27;PLA&#x27; and filament_sub_type == &#x27;Wood&#x27; %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F400
+G1 E15 F900
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+{% else %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F1000
+G1 E15 F1500
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+{%endif%}
+{% elif filament_main_type == &#x27;ABS&#x27; or filament_main_type == &#x27;ABS-GF&#x27; or
+filament_main_type == &#x27;ASA&#x27; or filament_main_type == &#x27;ASA-CF&#x27; %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F400
+G1 E15 F900
+G1 E-35 F3300
+G1 E-5 F50
+G1 E-30 F1500
+{% elif filament_soft != 0 %}
+M83
+G1 E5 F600
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F400
+G1 E3 F1500
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% elif nozzle_diameter &gt; 0.7999 and nozzle_diameter &lt; 0.8001  %}
+{% if filament_main_type == &#x27;PLA&#x27; or filament_main_type == &#x27;PLA-CF&#x27; or
+filament_main_type == &#x27;PETG&#x27; or filament_main_type == &#x27;PETG-CF&#x27; or filament_main_type == &#x27;PETG-GF&#x27; or
+filament_main_type == &#x27;PA&#x27; or filament_main_type == &#x27;PA-CF&#x27; or filament_main_type == &#x27;PA-GF&#x27; or
+filament_main_type == &#x27;PA6&#x27; or filament_main_type == &#x27;PA6-CF&#x27; or filament_main_type == &#x27;PA6-GF&#x27; or
+filament_main_type == &#x27;PC&#x27; or filament_main_type == &#x27;PC-CF&#x27; or filament_main_type == &#x27;PC-GF&#x27; %}
+{% if filament_main_type == &#x27;PLA&#x27; and filament_sub_type == &#x27;Wood&#x27; %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F400
+G1 E15 F900
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+{% else %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F1000
+G1 E15 F1500
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+{%endif%}
+{% elif filament_main_type == &#x27;ABS&#x27; or filament_main_type == &#x27;ABS-GF&#x27; or
+filament_main_type == &#x27;ASA&#x27; or filament_main_type == &#x27;ASA-CF&#x27; %}
+M83
+G1 E20 F400
+G1 E10 F1500
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F400
+G1 E15 F900
+G1 E-35 F3300
+G1 E-5 F50
+G1 E-30 F1500
+{% elif filament_soft != 0 %}
+M83
+G1 E5 F600
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F400
+G1 E3 F1500
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% else %}
+{% if filament_soft != 0 %}
+M83
+G1 E5 F600
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% else %}
+M83
+G1 E57 F400
+G1 E3 F1500
+G1 E-27 F2700
+G1 E-5.5 F40
+
+G1 E-37.5 F1500
+{% endif %}
+{% endif %}
+{% endif %}
+{% else %}
+M83
+G1 E-10 F300
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>FEEDING_RUNOUT_EVENT_HANDLE</td><td>Macro</td><td>Map a physical extruder to its feeder and dispatch the runout handler.<div class="meta"><b>Template inputs:</b> EXTRUDER = 999</div><div class="meta"><b>Direct static calls:</b> FEED_RUNOUT_EVENT_HANDLE, RESPOND</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_feed_vars = printer[&#x27;gcode_macro _FILAMENT_FEED_VARIABLE&#x27;] | default({}) %}
+{% set extruder = params.EXTRUDER | default(999) | int %}
+{% if filament_feed_vars != {} and
+extruder &gt;= 0 and
+extruder &lt; printer.configfile.settings.printer.max_physical_extruder_num %}
+{% set feed_module_seq = filament_feed_vars.module_sequence[extruder] %}
+{% set feed_channel_seq = filament_feed_vars.channel_sequence[extruder] %}
+FEED_RUNOUT_EVENT_HANDLE MODULE={feed_module_seq} CHANNEL={feed_channel_seq}
+{% else %}
+{% if filament_feed_vars == {} %}
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro _FILAMENT_FEED_VARIABLE error!&quot;}&#x27;
+{% else %}
+RESPOND TYPE=error MSG=&#x27;{&quot;extruder error: %d!&quot; % (extruder)}&#x27;
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>FEED_AUTO</td><td>Registered</td><td>Automatic feeder load/unload handler; stage-dependent.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>FEED_AUTO MODULE={feed_module_seq} CHANNEL={feed_channel_seq} {rawparams}
+FEED_AUTO MODULE={feed_module_seq} CHANNEL={feed_channel_seq} LOAD=1 PRINTING=1 {rawparams}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>FEED_HANG_NEUTRAL</td><td>Macro</td><td>Pulse the opposite feeder channel to return the feed mechanism toward neutral.<div class="meta"><b>Template inputs:</b> EXTRUDER = extruder_default; TIME = 0.04; VALUE = 1.0</div><div class="meta"><b>Direct static calls:</b> FEED_MOTOR_ONE_CYCLE, RESPOND</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set extruder_default = printer[printer.toolhead.extruder].extruder_index %}
+{% set extruder = params.EXTRUDER | default(extruder_default) | int %}
+{% set value = params.VALUE | default(1.0) | float %}
+{% set time = params.TIME | default(0.04) | float %}
+{% set filament_feed_vars = printer[&#x27;gcode_macro _FILAMENT_FEED_VARIABLE&#x27;] | default({}) %}
+{% if filament_feed_vars != {} and
+extruder &gt;= 0 and extruder &lt; printer.configfile.settings.printer.max_physical_extruder_num %}
+{% set feed_module_seq = filament_feed_vars.module_sequence[extruder] %}
+{% set feed_channel_seq = filament_feed_vars.channel_sequence[extruder] %}
+{% if feed_channel_seq == 0 %}
+{% set feed_channel_seq = 1 %}
+{% else %}
+{% set feed_channel_seq = 0 %}
+{% endif %}
+FEED_MOTOR_ONE_CYCLE MODULE={feed_module_seq} CHANNEL={feed_channel_seq} VALUE={value} TIME={time}
+{% else %}
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro FEED_HANG_NEUTRAL error!&quot;}&#x27;
+{% endif %}</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>FEED_LIGHT</td><td>Registered</td><td>Feeder indicator control.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_MANUAL</td><td>Registered</td><td>Manual feeder handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>FEED_MANUAL MODULE={feed_module_seq} CHANNEL={feed_channel_seq} {rawparams}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_MOTOR</td><td>Registered</td><td>Feeder motor control.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_MOTOR_ONE_CYCLE</td><td>Registered</td><td>Pulse feeder motor for a specified time.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>FEED_MOTOR_ONE_CYCLE MODULE={feed_module_seq} CHANNEL={feed_channel_seq} VALUE={value} TIME={time}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_MOTOR_TACH</td><td>Registered</td><td>Feeder motor tachometer interface.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_PORT</td><td>Registered</td><td>Feeder port operation or status; exact interface not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_RUNOUT_EVENT_HANDLE</td><td>Registered</td><td>Feeder runout event handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>FEED_RUNOUT_EVENT_HANDLE MODULE={feed_module_seq} CHANNEL={feed_channel_seq}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FEED_WHEEL_TACH</td><td>Registered</td><td>Feeder wheel tachometer interface.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FILAMENT_DT_CLEAR</td><td>Registered</td><td>Clear detected filament information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FILAMENT_DT_QUERY</td><td>Registered</td><td>Query detected filament information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FILAMENT_DT_SELF_TEST</td><td>Registered</td><td>Run filament detection self-test.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FILAMENT_DT_STARTUP_STAY</td><td>Registered</td><td>Filament detection startup operation; exact semantics not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FILAMENT_DT_UPDATE</td><td>Registered</td><td>Update detected filament information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>FILAMENT_PARA_GET_ALL_INFO</td><td>Registered</td><td>Get filament parameter information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>INNER_AUTO_REPLENISH_FILAMENT</td><td>Registered</td><td>Automatic filament replenishment handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>INNER_CHECK_AND_RELOAD_FILAMENT_INFO</td><td>Registered</td><td>Check and reload filament metadata during resume.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>INNER_CHECK_AND_RELOAD_FILAMENT_INFO EXTRUDER={last_extruder_index} IS_RUNOUT={is_runout}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_FILAMENT_UNLOAD</td><td>Macro</td><td>Move to discard area, heat, execute controlled retraction, cool and clear external nozzle waste.<div class="meta"><b>Template inputs:</b> NOZZLE_DIAMETER = 0.4; SOFT = 0; TEMP = 250</div><div class="meta"><b>Direct static calls:</b> MOVE_TO_DISCARD_FILAMENT_POSITION, M109, CONTROL_RETRACT_ACTION, M400, M104, M106, G4, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, M107</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+{% set temp = params.TEMP | default(250) | int %}
+{% set soft = params.SOFT | default(0) | int %}
+
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M109 S{temp}
+CONTROL_RETRACT_ACTION SOFT={soft}
+M400
+M104 S0
+M106 S255
+G4 P5000
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=2
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+M107</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_FLUSH_FILAMENT</td><td>Macro</td><td>Clear previous waste, heat, extrude a specified length, retract, cool and clear new waste.<div class="meta"><b>Template inputs:</b> LENGTH = 80.0; NOZZLE_DIAMETER = 0.4; RETRACT_LENGTH = retract_length_default; SOFT = 0; SPEED = speed_default; TEMP = 250</div><div class="meta"><b>Direct static calls:</b> M106, G4, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, M107, M400, M109, M83, G1, M104, _CLIENT_RETRACT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+{% set soft = params.SOFT | default(0) | int %}
+{% set temp = params.TEMP | default(250) | int %}
+{% set speed_default = 360 if soft == 0 else 200 %}
+{% if nozzle_diameter &lt; 0.3 %}
+{% set speed_default = 210 if soft == 0 else 60 %}
+{% endif %}
+{% set speed = params.SPEED | default(speed_default) | int %}
+{% set length = params.LENGTH | default(80.0) | float %}
+{% set retract_length_default = 5.0 if soft == 0 else 2.0 %}
+{% set retract_length = params.RETRACT_LENGTH | default(retract_length_default) | float %}
+{% set e_pos = printer[printer.toolhead.extruder].printing_e_pos | float | abs %}
+{% if printer[&#x27;print_stats&#x27;].state == &#x27;paused&#x27; or printer[&#x27;print_stats&#x27;].state == &#x27;printing&#x27; %}
+{% set retract_length = e_pos %}
+{% endif %}
+
+M106 S255
+G4 P5000
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=1
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+M107
+M400
+M109 S{temp}
+M83
+G1 E{length} F{speed}
+M400
+M104 S0
+M106 S255
+_CLIENT_RETRACT LENGTH={retract_length}
+M400
+G4 P5000
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=2
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+M107</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_MANUAL_FEED_STAGE_CANCEL</td><td>Macro</td><td>Stop heating, cool and clear nozzle waste; restore idle timeout when not paused.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> M104, M106, G4, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, M107, SET_IDLE_TIMEOUT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set is_paused = True if printer[&#x27;print_stats&#x27;].state == &#x27;paused&#x27; else False %}
+M104 S0
+M106 S255
+G4 P5000
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=3
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+M107
+{% if is_paused == False %}
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_MANUAL_FEED_STAGE_EXTRUDE</td><td>Macro</td><td>Heat and extrude 70 mm using a nozzle/material-dependent speed.<div class="meta"><b>Template inputs:</b> NOZZLE_DIAMETER = 0.4; SOFT = 0; SPEED = speed_default; TEMP = 250</div><div class="meta"><b>Direct static calls:</b> M109, M83, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+{% set soft = params.SOFT | default(0) | int %}
+{% set temp = params.TEMP | default(250) | int %}
+{% set speed_default = 360 if soft == 0 else 200 %}
+{% if nozzle_diameter &lt; 0.3 %}
+{% set speed_default = 210 if soft == 0 else 60 %}
+{% endif %}
+{% set speed = params.SPEED | default(speed_default) | int %}
+M109 S{temp}
+M83
+G1 E70 F{speed}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_MANUAL_FEED_STAGE_FINISH</td><td>Macro</td><td>Turn off active nozzle heating and part fan; restore idle timeout when not paused.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> M104, M107, SET_IDLE_TIMEOUT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set is_paused = True if printer[&#x27;print_stats&#x27;].state == &#x27;paused&#x27; else False %}
+M104 S0
+M107
+{% if is_paused == False %}
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_MANUAL_FEED_STAGE_FLUSH</td><td>Macro</td><td>Forward parameters to INNER_FLUSH_FILAMENT.<div class="meta"><b>Template inputs:</b> Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> INNER_FLUSH_FILAMENT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+INNER_FLUSH_FILAMENT {rawparams}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_MANUAL_FEED_STAGE_PREPARE</td><td>Macro</td><td>Extend idle timeout when not paused; move to discard area and clear waste.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_IDLE_TIMEOUT, MOVE_TO_DISCARD_FILAMENT_POSITION, INNER_CUTOFF_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set is_paused = True if printer[&#x27;print_stats&#x27;].state == &#x27;paused&#x27; else False %}
+{% if is_paused == False %}
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout_on_pause}
+{% endif %}
+MOVE_TO_DISCARD_FILAMENT_POSITION
+INNER_CUTOFF_BASE_DISCARD
+INNER_DISCARD_FILAMENT_BASE_DISCARD</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>M600</td><td>Macro</td><td>Alias to PAUSE in this configuration; not a complete unload/load sequence.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> PAUSE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+PAUSE</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>MANUAL_FEEDING</td><td>Macro</td><td>Map physical extruder to feeder module/channel and forward arguments to FEED_MANUAL.<div class="meta"><b>Template inputs:</b> EXTRUDER = 999; Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> FEED_MANUAL, RESPOND</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_feed_vars = printer[&#x27;gcode_macro _FILAMENT_FEED_VARIABLE&#x27;] | default({}) %}
+{% set extruder = params.EXTRUDER | default(999) | int %}
+{% if filament_feed_vars != {} and
+extruder &gt;= 0 and
+extruder &lt; printer.configfile.settings.printer.max_physical_extruder_num %}
+{% set feed_module_seq = filament_feed_vars.module_sequence[extruder] %}
+{% set feed_channel_seq = filament_feed_vars.channel_sequence[extruder] %}
+FEED_MANUAL MODULE={feed_module_seq} CHANNEL={feed_channel_seq} {rawparams}
+{% else %}
+{% if filament_feed_vars == {} %}
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro _FILAMENT_FEED_VARIABLE error!&quot;}&#x27;
+{% else %}
+RESPOND TYPE=error MSG=&#x27;{&quot;extruder error: %d!&quot; % (extruder)}&#x27;
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>QUERY_FILAMENT_SENSOR</td><td>Registered</td><td>Query the status of the Filament Sensor</td></tr><tr data-kind="native" data-blank="1"><td>SET_FILAMENT_ENTANGLE_DETECT_FACTOR</td><td>Registered</td><td>Configure filament entanglement detection factor.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_FILAMENT_SENSOR</td><td>Registered</td><td>Sets the filament sensor on/off</td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_AUTO_FEED</td><td>Macro</td><td>Auto-load an extruder only when marked as used by the print task.<div class="meta"><b>Template inputs:</b> EXTRUDER = 999; Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> FEED_AUTO, RESPOND</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_feed_vars = printer[&#x27;gcode_macro _FILAMENT_FEED_VARIABLE&#x27;] | default({}) %}
+{% set extruder = params.EXTRUDER | default(999) | int %}
+{% if filament_feed_vars != {} and
+extruder &gt;= 0 and
+extruder &lt; printer.configfile.settings.printer.max_physical_extruder_num %}
+{% if printer.print_task_config[&#x27;extruders_used&#x27;][extruder] %}
+{% set feed_module_seq = filament_feed_vars.module_sequence[extruder] %}
+{% set feed_channel_seq = filament_feed_vars.channel_sequence[extruder] %}
+FEED_AUTO MODULE={feed_module_seq} CHANNEL={feed_channel_seq} LOAD=1 PRINTING=1 {rawparams}
+{% endif %}
+{% else %}
+{% if filament_feed_vars == {} %}
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro _FILAMENT_FEED_VARIABLE error!&quot;}&#x27;
+{% else %}
+RESPOND TYPE=error MSG=&#x27;{&quot;extruder error: %d!&quot; % (extruder)}&#x27;
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_END_AUTO_UNLOAD_FILAMENT</td><td>Macro</td><td>Unload used, non-soft tools with end-unload enabled, using prepare and doing stages.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> AUTO_FEEDING</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% for i in range(printer.configfile.settings.printer.max_physical_extruder_num) %}
+{% if printer.print_task_config[&#x27;extruders_used&#x27;][i] and
+printer.print_task_config[&#x27;filament_soft&#x27;][i] == False and
+printer.print_task_config[&#x27;end_unload_filament&#x27;][i] == True %}
+AUTO_FEEDING EXTRUDER={i} UNLOAD=1 STAGE=prepare
+AUTO_FEEDING EXTRUDER={i} UNLOAD=1 STAGE=doing
+{% endif %}
+{% endfor %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_CLIENT_EXTRUDE</td><td>Macro</td><td>Extrude relative length if an active extruder is hot enough; optionally use firmware retraction. Restore absolute-E mode if previously set.<div class="meta"><b>Template inputs:</b> LENGTH = client.unretract; SPEED = client.speed_unretract</div><div class="meta"><b>Direct static calls:</b> M83, G1, M82, RESPOND</div><details><summary>Loaded macro definition</summary><pre>description: Extrudes, if the extruder is hot enough
+gcode:
+
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set use_fw_retract = (client.use_fw_retract | default(false) | lower == &#x27;true&#x27;) and (printer.firmware_retraction is defined) %}
+{% set length = params.LENGTH | default(client.unretract) | default(1.0) | float %}
+{% set speed = params.SPEED | default(client.speed_unretract) | default(35) %}
+{% set absolute_extrude = printer.gcode_move.absolute_extrude %}
+
+{% if printer.toolhead.extruder != &#x27;&#x27; %}
+{% if printer[printer.toolhead.extruder].can_extrude %}
+{% if use_fw_retract %}
+{% if length &lt; 0 %}
+G10
+{% else %}
+G11
+{% endif %}
+{% else %}
+M83
+G1 E{length} F{(speed | float | abs) * 60}
+{% if absolute_extrude %}
+M82
+{% endif %}
+{% endif %}
+{% else %}
+RESPOND TYPE=echo MSG=&#x27;{&quot;\&quot;%s\&quot; not hot enough&quot; % printer.toolhead.extruder}&#x27;
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_CLIENT_RETRACT</td><td>Macro</td><td>Call _CLIENT_EXTRUDE with a negative absolute length.<div class="meta"><b>Template inputs:</b> LENGTH = client.retract; SPEED = client.speed_retract</div><div class="meta"><b>Direct static calls:</b> _CLIENT_EXTRUDE</div><details><summary>Loaded macro definition</summary><pre>description: Retracts, if the extruder is hot enough
+gcode:
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set length = params.LENGTH | default(client.retract) | default(1.0) | float %}
+{% set speed = params.SPEED | default(client.speed_retract) | default(35) %}
+
+_CLIENT_EXTRUDE LENGTH=-{length | float | abs} SPEED={speed | float | abs}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_CLIENT_VARIABLE</td><td>Macro</td><td>Stores shared client motion/retraction configuration; empty executable body.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><details><summary>Loaded macro definition</summary><pre>variable_use_custom_pos: False
+variable_custom_park_x: 30.0
+variable_custom_park_y: 30.0
+variable_custom_park_dz: 5.0
+variable_retract: 2.0
+variable_cancel_retract: 2.0
+variable_speed_retract: 35.0
+variable_unretract: 1.8
+variable_speed_unretract: 7.0
+variable_speed_hop: 15.0
+variable_speed_move: 500.0
+variable_park_at_cancel: False
+variable_park_at_cancel_x: 30.0
+variable_park_at_cancel_y: 30.0
+variable_move_z_max_heigh: 270.5
+gcode:
+</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_FILAMENT_FEED_VARIABLE</td><td>Macro</td><td>Stores the physical-extruder to feeder module/channel mapping.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><details><summary>Loaded macro definition</summary><pre>variable_module_sequence: &#x27;left&#x27;,&#x27;left&#x27;,&#x27;right&#x27;,&#x27;right&#x27;
+variable_channel_sequence: 1,0,0,1
+gcode:
+</pre></details></td></tr></tbody></table></section><section id="s2"><h2>Nozzle cleaning and purge <span class="meta">(17)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="macro" data-blank="0"><td>FINELY_CLEAN_NOZZLE_STAGE_1</td><td>Macro</td><td>Move to one of two cleaning positions, probe bed contact, and execute a relative XY wiping pattern.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> M204, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, G91, G0, PROBE_BED_CONTACT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+M204 S10000
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+G91
+{% if printer.toolhead.extruder == &#x27;extruder&#x27; %}
+G0 Y26.5
+{% else %}
+G0 X-2 Y26.5
+{% endif %}
+
+
+
+PROBE_BED_CONTACT
+G91
+G0 X-1 Y1 F500
+G0 X-1 Y-1
+G0 X1.25 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 Y-0.8
+G0 X6</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>FINELY_CLEAN_NOZZLE_STAGE_2</td><td>Macro</td><td>Move to one of two cleaning positions, probe bed contact, and execute a relative XY wiping pattern.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> M204, G90, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, G91, G0, PROBE_BED_CONTACT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+M204 S10000
+G90
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+G91
+{% if printer.toolhead.extruder == &#x27;extruder&#x27; %}
+G0 X-10 Y26.5
+{% else %}
+G0 X7 Y26.5
+{% endif %}
+
+
+
+PROBE_BED_CONTACT
+G91
+G0 X-1 Y1 F500
+G0 X-1 Y-1
+G0 X1.25 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 Y-0.8
+G0 X6</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_CUTOFF_BASE_DISCARD</td><td>Macro</td><td>Perform repeated horizontal moves to detach external purge waste; no inline filament cutter is actuated by this macro.<div class="meta"><b>Template inputs:</b> ACCEL = 10000; SPEED = 5000</div><div class="meta"><b>Direct static calls:</b> G91, M204, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set accel = params.ACCEL | default(10000) | int %}
+{% set speed = params.SPEED | default(5000) | int %}
+
+G91
+M204 S{accel}
+G1 F{speed}
+G1 Y-1
+{% if printer.toolhead.extruder == &#x27;extruder&#x27; %}
+G1 X-9.5
+G1 X9.5
+G1 X-9.5
+G1 X9.5
+G1 X-9.5
+G1 X9.5
+{% else %}
+G1 X9.5
+G1 X-9.5
+G1 X9.5
+G1 X-9.5
+G1 X9.5
+G1 X-9.5
+{% endif %}
+G1 Y1</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_DETECT_NOZZLE_STAGE_1</td><td>Macro</td><td>Save G-code state, optionally retract, lift Z and move to nozzle inspection position.<div class="meta"><b>Template inputs:</b> RETRACT = 0</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, _CLIENT_RETRACT, G91, M204, G1, G90, M400</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set retract_e = params.RETRACT | default(0) %}
+SAVE_GCODE_STATE NAME=DETECT_NOZZLE
+{% if retract_e != 0 %}
+_CLIENT_RETRACT
+{% endif %}
+G91
+M204 S10000
+G1 Z2 F2000
+G90
+G1 X195 Y16 F30000
+M400</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_DETECT_NOZZLE_STAGE_2</td><td>Macro</td><td>When valid XYZ values are supplied, return to specified XY, optionally extrude, and restore saved G-code state.<div class="meta"><b>Template inputs:</b> EXTRUDE = 0; X = 9999999; Y = 9999999; Z = 9999999</div><div class="meta"><b>Direct static calls:</b> G90, G1, _CLIENT_EXTRUDE, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set retract = client.cancel_retract | default(5.0) | abs %}
+{% set extrude_e = params.EXTRUDE | default(0) %}
+{% set pos_x = params.X | default(9999999) | float %}
+{% set pos_y = params.Y | default(9999999) | float %}
+{% set pos_z = params.Z | default(9999999) | float %}
+
+{% if pos_x &lt; 9999990 and pos_y &lt; 9999990 and pos_z &lt; 9999990 %}
+G90
+G1 X{pos_x} Y{pos_y} F30000
+
+{% if extrude_e != 0 %}
+_CLIENT_EXTRUDE
+{% endif %}
+RESTORE_GCODE_STATE NAME=DETECT_NOZZLE
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_DISCARD_FILAMENT_BASE_DISCARD</td><td>Macro</td><td>Move across the discard region using a cycling Y offset and shake off waste.<div class="meta"><b>Template inputs:</b> ACCEL = 10000; SPEED = 5000</div><div class="meta"><b>Direct static calls:</b> G91, M204, G1, SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>variable_random_pos: 1
+gcode:
+
+{% set accel = params.ACCEL | default(10000) | int %}
+{% set speed = params.SPEED | default(5000) | int %}
+{% set random_position = random_pos % 6 %}
+{% set discard_position = 5.5 + random_position * 0.5 %}
+G91
+M204 S{accel}
+G1 F{speed}
+G1 Y-{discard_position}
+{% if printer.toolhead.extruder == &#x27;extruder&#x27; %}
+G1 X-10
+G1 X10
+G1 X-10
+G1 X10
+{% else %}
+G1 X10
+G1 X-10
+G1 X10
+G1 X-10
+{% endif %}
+G1 Y{discard_position}
+SET_GCODE_VARIABLE MACRO=INNER_DISCARD_FILAMENT_BASE_DISCARD VARIABLE=random_pos VALUE={random_pos + 1}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_PREEXTRUDE_FILAMENT</td><td>Macro</td><td>Save G-code state, move to discard, heat, extrude with calibrated flow correction, retract, cool, clean and restore G-code state.<div class="meta"><b>Template inputs:</b> LENGTH = 20; RETRACT_LENGTH = 0.5; SOFT = False; SPEED = 360; TEMP = 220</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, SET_ACTION_CODE, MOVE_TO_DISCARD_FILAMENT_POSITION, M204, M109, M83, INNER_APPLY_FLOW_K, G1, M400, M106, G4, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, M107, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set temp = params.TEMP | default(220) | int %}
+{% set speed = params.SPEED | default(360) | float %}
+{% set length = params.LENGTH | default(20) | float %}
+{% set retract_length = params.RETRACT_LENGTH | default(0.5) | abs %}
+{% set filament_soft = params.SOFT | default(False) %}
+{% if filament_soft == True %}
+{% set speed = 120 %}
+{% set length = 10 %}
+{% endif %}
+SAVE_GCODE_STATE NAME=preextrude
+SET_ACTION_CODE ACTION=PRINT_PREEXTRUDING
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M204 S10000
+M109 S{temp}
+M83
+INNER_APPLY_FLOW_K EXTRUDER={printer.toolhead.extruder} APPLY=1
+G1 E{length} F{speed}
+INNER_APPLY_FLOW_K EXTRUDER={printer.toolhead.extruder} APPLY=0
+G1 E-{retract_length}
+M400
+M106 S255
+G4 P5000
+M400
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=4
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+M107
+RESTORE_GCODE_STATE NAME=preextrude
+SET_ACTION_CODE ACTION=IDLE</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD</td><td>Macro</td><td>Execute one of several mirrored XY wipe patterns; expects discard-area positioning.<div class="meta"><b>Template inputs:</b> ACCEL = 10000; ACTION = 4; SPEED = 10000</div><div class="meta"><b>Direct static calls:</b> G91, M204, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set accel = params.ACCEL | default(10000) | int %}
+{% set speed = params.SPEED | default(10000) | int %}
+{% set action = params.ACTION | default(4) | int %}
+
+G91
+M204 S{accel}
+G1 F{speed}
+
+{% if printer.toolhead.extruder == &#x27;extruder&#x27; %}
+G1 Y10
+{% if action == 1 %}
+G1 X-1 Y15
+G1 X-4 Y-10
+G1 X5 Y-5
+{% elif action == 2 %}
+G1 X-5 Y10
+G1 X1 Y5
+G1 X4 Y-15
+{% elif action == 3 %}
+G1 X-1 Y15
+G1 X-2 Y-15
+G1 X-2 Y15
+G1 X5 Y-15
+{% else %}
+G1 X-1 Y15
+G1 Y-15
+G1 X-1 Y15
+G1 Y-15
+G1 X-1 Y15
+G1 Y-15
+G1 X-1 Y15
+G1 X-1 Y-8
+G1 X5 Y-7
+{% endif %}
+G1 Y-10
+{% else %}
+G1 Y10
+{% if action == 1 %}
+G1 X1 Y15
+G1 X4 Y-10
+G1 X-5 Y-5
+{% elif action == 2 %}
+G1 X5 Y10
+G1 X-1 Y5
+G1 X-4 Y-15
+{% elif action == 3 %}
+G1 X1 Y15
+G1 X2 Y-15
+G1 X2 Y15
+G1 X-5 Y-15
+{% else %}
+G1 X1 Y15
+G1 Y-15
+G1 X1 Y15
+G1 Y-15
+G1 X1 Y15
+G1 Y-15
+G1 X1 Y15
+G1 X1 Y-8
+G1 X-5 Y-7
+{% endif %}
+G1 Y-10
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>MOVE_TO_DISCARD_FILAMENT_POSITION</td><td>Macro</td><td>Move to the discard location with different X offsets for extruder 0 versus other active tools; forward raw arguments.<div class="meta"><b>Template inputs:</b> Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> MOVE_TO_XY_IDLE_POSITION_EXTRUDER</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% if printer.toolhead.extruder == &#x27;extruder&#x27; %}
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER X_OFFSET=3.5 Y_OFFSET=50.5 {rawparams}
+{% else %}
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER X_OFFSET=-1.5 Y_OFFSET=50.5 {rawparams}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>ROUGHLY_CLEAN_NOZZLE</td><td>Macro</td><td>Move to discard area and run rough nozzle-cleaning pattern.<div class="meta"><b>Template inputs:</b> Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> MOVE_TO_DISCARD_FILAMENT_POSITION, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+MOVE_TO_DISCARD_FILAMENT_POSITION
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD {rawparams}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>ROUGHLY_CLEAN_NOZZLE_WITH_DISCARD</td><td>Macro</td><td>Move to discard area, detach external waste, wipe and discard it.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> MOVE_TO_DISCARD_FILAMENT_POSITION, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+MOVE_TO_DISCARD_FILAMENT_POSITION
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD
+INNER_DISCARD_FILAMENT_BASE_DISCARD</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SM_PRINT_PREEXTRUDE_FILAMENT</td><td>Registered</td><td>Print-preparation pre-extrusion handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_START_LINE</td><td>Macro</td><td>Dispatch prime line according to logical-to-physical mapping, if valid index and nonzero target temperature.<div class="meta"><b>Template inputs:</b> INDEX = 999; TARGET_TEMP = 0; Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> G90, G0, SM_PRINT_START_LINE_EXTRUDER_0, SM_PRINT_START_LINE_EXTRUDER_1, SM_PRINT_START_LINE_EXTRUDER_2, SM_PRINT_START_LINE_EXTRUDER_3</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set index = params.INDEX | default(999) | int %}
+{% set target_temp = params.TARGET_TEMP | default(0) | int %}
+
+{% if index &gt;= 0 and index &lt; 8 and target_temp != 0 %}
+G90
+G0 Z3 F5000
+{% if printer.print_task_config[&#x27;extruder_map_table&#x27;][index] == 0 %}
+SM_PRINT_START_LINE_EXTRUDER_0 {rawparams}
+{% elif printer.print_task_config[&#x27;extruder_map_table&#x27;][index] == 1 %}
+SM_PRINT_START_LINE_EXTRUDER_1 {rawparams}
+{% elif printer.print_task_config[&#x27;extruder_map_table&#x27;][index] == 2 %}
+SM_PRINT_START_LINE_EXTRUDER_2 {rawparams}
+{% elif printer.print_task_config[&#x27;extruder_map_table&#x27;][index] == 3 %}
+SM_PRINT_START_LINE_EXTRUDER_3 {rawparams}
+{% endif %}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_START_LINE_EXTRUDER_0</td><td>Macro</td><td>Select the corresponding tool, heat, print its 40 mm prime line, and set the once-per-print flag.<div class="meta"><b>Template inputs:</b> TARGET_TEMP = 250</div><div class="meta"><b>Direct static calls:</b> T0, G90, G0, M109, G1, G91, M83, SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>variable_has_finished: False
+gcode:
+
+{% set target_temp = params.TARGET_TEMP | default(250) | int %}
+
+{% if has_finished == False %}
+T0 A0
+G90
+G0 X10 Y3 Z2 F18000
+M109 S{target_temp}
+G1 Z0.2
+G91
+M83
+G1 X40 E15 F360
+G0 E-0.5
+G90
+G1 Z3
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_0 VARIABLE=has_finished VALUE=True
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_START_LINE_EXTRUDER_1</td><td>Macro</td><td>Select the corresponding tool, heat, print its 40 mm prime line, and set the once-per-print flag.<div class="meta"><b>Template inputs:</b> TARGET_TEMP = 250</div><div class="meta"><b>Direct static calls:</b> T1, G90, G0, M109, G1, G91, M83, SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>variable_has_finished: False
+gcode:
+
+{% set target_temp = params.TARGET_TEMP | default(250) | int %}
+
+{% if has_finished == False %}
+T1 A0
+G90
+G0 X60 Y3 Z2 F18000
+M109 S{target_temp}
+G1 Z0.2
+G91
+M83
+G1 X40 E15 F360
+G0 E-0.5
+G90
+G1 Z3
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_1 VARIABLE=has_finished VALUE=True
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_START_LINE_EXTRUDER_2</td><td>Macro</td><td>Select the corresponding tool, heat, print its 40 mm prime line, and set the once-per-print flag.<div class="meta"><b>Template inputs:</b> TARGET_TEMP = 250</div><div class="meta"><b>Direct static calls:</b> T2, G90, G0, M109, G1, G91, M83, SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>variable_has_finished: False
+gcode:
+
+{% set target_temp = params.TARGET_TEMP | default(250) | int %}
+
+{% if has_finished == False %}
+T2 A0
+G90
+G0 X110 Y3 Z2 F18000
+M109 S{target_temp}
+G1 Z0.2
+G91
+M83
+G1 X40 E15 F360
+G0 E-0.5
+G90
+G1 Z3
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_2 VARIABLE=has_finished VALUE=True
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_START_LINE_EXTRUDER_3</td><td>Macro</td><td>Select the corresponding tool, heat, print its 40 mm prime line, and set the once-per-print flag.<div class="meta"><b>Template inputs:</b> TARGET_TEMP = 250</div><div class="meta"><b>Direct static calls:</b> T3, G90, G0, M109, G1, G91, M83, SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>variable_has_finished: False
+gcode:
+
+{% set target_temp = params.TARGET_TEMP | default(250) | int %}
+
+{% if has_finished == False %}
+T3 A0
+G90
+G0 X160 Y3 Z2 F18000
+M109 S{target_temp}
+G1 Z0.2
+G91
+M83
+G1 X40 E15 F360
+G0 E-0.5
+G90
+G1 Z3
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_3 VARIABLE=has_finished VALUE=True
+{% endif %}</pre></details></td></tr></tbody></table></section><section id="s3"><h2>Print lifecycle, job state and task mapping <span class="meta">(61)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="macro" data-blank="0"><td>CANCEL_PRINT</td><td>Macro</td><td>Retract, move Z when homed, finalize task, invoke base cancel, stop heating/timelapse and reset pause/timeout state.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE, M220, _CLIENT_RETRACT, G90, G0, G91, RESPOND, INNER_PRINT_END, CANCEL_PRINT_BASE, M400, TURN_OFF_HEATERS, SET_PURIFIER_MODE, M107, SET_PAUSE_NEXT_LAYER, SET_PAUSE_AT_LAYER, M84, TIMELAPSE_STOP, SET_IDLE_TIMEOUT</div><details><summary>Loaded macro definition</summary><pre>description: Cancel the actual running print
+rename_existing: CANCEL_PRINT_BASE
+gcode:
+
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set retract = client.cancel_retract | default(5.0) | abs %}
+{% set move_z_max_heigh = client.move_z_max_heigh | default(270.5) | abs %}
+
+
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=False
+M220 S100
+_CLIENT_RETRACT LENGTH={retract}
+{% set current_pos = printer.gcode_move.gcode_position %}
+{% set delta_z = 0.0 %}
+
+{% if &quot;z&quot; in printer.toolhead.homed_axes %}
+{% if current_pos.z &lt; 200 %}
+G90
+G0 Z200 F2000
+{% elif current_pos.z &lt; 265 %}
+G91
+G0 Z5 F2000
+{% else %}
+{% if current_pos.z &lt; move_z_max_heigh - 2.0 %}
+{% set delta_z = 2.0 %}
+{% elif current_pos.z &lt; move_z_max_heigh %}
+{% set delta_z = move_z_max_heigh - current_pos.z %}
+{% else %}
+{% set delta_z = 0.0 %}
+{% endif %}
+G91
+G0 Z{delta_z} F2000
+{% endif %}
+G90
+{% else %}
+RESPOND TYPE=echo MSG=&#x27;Printer not homed Z&#x27;
+{% endif %}
+
+INNER_PRINT_END
+CANCEL_PRINT_BASE
+M400
+TURN_OFF_HEATERS
+SET_PURIFIER_MODE MODE=0
+M107
+M107 P2 S0
+
+
+
+SET_PAUSE_NEXT_LAYER ENABLE=0
+SET_PAUSE_AT_LAYER ENABLE=0 LAYER=0
+M84
+TIMELAPSE_STOP
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_pause_on_err VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=pos_e_compensation VALUE=False
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=False
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>CANCEL_PRINT_BASE</td><td>Registered</td><td>Renamed underlying cancel handler.<details><summary>Registered help</summary><pre>Renamed builtin of &#x27;CANCEL_PRINT&#x27;</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>CLEAR_PAUSE</td><td>Registered</td><td>Clears the current paused state without resuming the print</td></tr><tr data-kind="native" data-blank="0"><td>EXCLUDE_OBJECT</td><td>Registered</td><td>Cancel moves inside a specified objects</td></tr><tr data-kind="native" data-blank="0"><td>EXCLUDE_OBJECT_DEFINE</td><td>Registered</td><td>Provides a summary of an object</td></tr><tr data-kind="native" data-blank="0"><td>EXCLUDE_OBJECT_END</td><td>Registered</td><td>Marks the end the current object</td></tr><tr data-kind="native" data-blank="0"><td>EXCLUDE_OBJECT_START</td><td>Registered</td><td>Marks the beginning the current object as labeled</td></tr><tr data-kind="native" data-blank="1"><td>EXIT_TO_IDLE</td><td>Registered</td><td>Request transition to idle state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>GET_MACHINE_STATE</td><td>Registered</td><td>Query current machine state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>GET_PRINT_EXTRUDER_MAP</td><td>Registered</td><td>Read print-task extruder mapping.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>GET_PRINT_TASK_CONFIG</td><td>Registered</td><td>Read print-task configuration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>GET_STATE_HISTORY</td><td>Registered</td><td>Query state history.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_PAUSE</td><td>Macro</td><td>Save active tool and temperatures, pause/retract, optionally move to discard, handle runout/error state and reduce heated tools to pause temperature.<div class="meta"><b>Template inputs:</b> IS_RUNOUT = 0; ON_ERROR = 0</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE, PAUSE_BASE, _CLIENT_RETRACT, MOVE_TO_DISCARD_FILAMENT_POSITION, RESPOND, M109, M83, G1, M400, M104, FEEDING_RUNOUT_EVENT_HANDLE, M107, SET_IDLE_TIMEOUT, GET_POSITION, M118</div><details><summary>Loaded macro definition</summary><pre>description: Pause the actual running print
+variable_pause_temp: 40
+gcode:
+
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set move_z_max_heigh = client.move_z_max_heigh | default(270.5) | abs %}
+
+
+
+{% set extruder = printer[printer.toolhead.extruder].extruder_index %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=last_extruder_index VALUE={extruder}
+{% set temp = printer[printer.toolhead.extruder].target if printer.toolhead.extruder != &#x27;&#x27; else 0 %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=last_extruder_temp VALUE={temp}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder0_temp VALUE={printer[&#x27;extruder&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder1_temp VALUE={printer[&#x27;extruder1&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder2_temp VALUE={printer[&#x27;extruder2&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder3_temp VALUE={printer[&#x27;extruder3&#x27;].target}
+
+PAUSE_BASE
+_CLIENT_RETRACT
+
+
+{% if params.ON_ERROR | default(0) | int == 0 %}
+{% set current_pos = printer.gcode_move.gcode_position %}
+{% set delta_z = 0.0 %}
+{% if current_pos.z &lt; move_z_max_heigh - 5.0 %}
+{% set delta_z = 5.0 %}
+{% elif current_pos.z &lt; move_z_max_heigh %}
+{% set delta_z = move_z_max_heigh - current_pos.z %}
+{% else %}
+{% set delta_z = 0.0 %}
+{% endif %}
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes %}
+MOVE_TO_DISCARD_FILAMENT_POSITION SPEED=500 ACCEL=10000 Z_OFFSET={delta_z}
+{% else %}
+RESPOND TYPE=echo MSG=&#x27;Printer not homed&#x27;
+{% endif %}
+{% endif %}
+
+{% if params.IS_RUNOUT | default(0) | int != 0 %}
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes %}
+{% if printer[printer.toolhead.extruder].target &gt;= 170 %}
+M109 S{printer[printer.toolhead.extruder].target}
+M83
+G1 E10 F150
+_CLIENT_RETRACT
+{% endif %}
+{% endif %}
+{% endif %}
+
+M400
+
+{% if printer[&#x27;print_stats&#x27;].state == &#x27;printing&#x27; %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=pos_e_compensation VALUE=True
+{% endif %}
+
+{% if printer[&#x27;extruder&#x27;].target &gt; 0 %}
+M104 S{pause_temp} T0 A0
+{% endif %}
+{% if printer[&#x27;extruder1&#x27;].target &gt; 0 %}
+M104 S{pause_temp} T1 A0
+{% endif %}
+{% if printer[&#x27;extruder2&#x27;].target &gt; 0 %}
+M104 S{pause_temp} T2 A0
+{% endif %}
+{% if printer[&#x27;extruder3&#x27;].target &gt; 0 %}
+M104 S{pause_temp} T3 A0
+{% endif %}
+
+{% if params.IS_RUNOUT | default(0) | int != 0 %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_runout VALUE=1
+FEEDING_RUNOUT_EVENT_HANDLE EXTRUDER={extruder}
+
+{% elif params.ON_ERROR | default(0) | int != 0 %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_pause_on_err VALUE=True
+
+{% endif %}
+
+
+M107
+M107 P2
+M107 P3
+
+
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout_on_pause}
+
+
+GET_POSITION
+M118 extruder0 temp : {printer[&#x27;extruder&#x27;].target}
+M118 extruder1 temp : {printer[&#x27;extruder1&#x27;].target}
+M118 extruder2 temp : {printer[&#x27;extruder2&#x27;].target}
+M118 extruder3 temp : {printer[&#x27;extruder3&#x27;].target}
+M118 bed temp : {printer[&#x27;heater_bed&#x27;].target}
+M118 last extruder index : {last_extruder_index}</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>INNER_PRINT_END</td><td>Registered</td><td>Internal print-task finalization.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_RESUME</td><td>Macro</td><td>Check filament/batch state, optionally replenish, home/select/feed, restore tool temperatures, purge/clean, and invoke base resume.<div class="meta"><b>Template inputs:</b> REPLENISH = 0; REPLENISH_EXTRUDER = last_extruder_index; VELOCITY = sp_move</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE, INNER_CHECK_AND_RELOAD_FILAMENT_INFO, SET_ACTION_CODE, M118, G28, SM_PRINT_AUTO_FEED, MOVE_TO_DISCARD_FILAMENT_POSITION, G4, M400, CHECK_FILAMENT_RUNOUT, M107, M104, SET_IDLE_TIMEOUT, M109, INNER_APPLY_FLOW_K, _CLIENT_EXTRUDE, _CLIENT_RETRACT, M106, M204, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, G90, G1, RESUME_BASE, RAISE_EXCEPTION</div><details><summary>Loaded macro definition</summary><pre>description: Resume the actual running print
+variable_last_extruder_index: 0
+variable_last_extruder_temp: 0
+variable_extruder0_temp: 0
+variable_extruder1_temp: 0
+variable_extruder2_temp: 0
+variable_extruder3_temp: 0
+variable_is_pause_on_err: False
+variable_is_runout: 0
+variable_flow_calibrating: False
+variable_flow_calibrate_temp: 220
+variable_pos_e_compensation: False
+gcode:
+
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set velocity = printer.configfile.settings.pause_resume.recover_velocity %}
+{% set sp_move = client.speed_move | default(velocity) %}
+{% set unretract = client.unretract | default(0.0) %}
+{% set retract = client.retract | default(5.0) | abs %}
+
+
+{% set can_resume = True %}
+{% set error_id = 522 %}
+{% set error_index = 0 %}
+{% set error_code = 0 %}
+{% set error_message = &quot;resume error&quot; %}
+{% set is_homed_z_before_paused = True %}
+{% set is_filament_exist = True %}
+{% set e_pos = 0 %}
+{% set is_replenish = params.REPLENISH | default(0) | int %}
+
+{% if is_replenish != 0 %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=last_extruder_index VALUE={params.REPLENISH_EXTRUDER}
+{% set last_extruder_index = params.REPLENISH_EXTRUDER | default(last_extruder_index) | int %}
+{% endif %}
+
+{% if last_extruder_index == 0 %}
+{% set e_pos = printer[&#x27;extruder&#x27;].printing_e_pos | float | abs %}
+{% else %}
+{% set e_pos = printer[&#x27;extruder%d&#x27; % (last_extruder_index)].printing_e_pos | float | abs %}
+{% endif %}
+
+{% if pos_e_compensation %}
+{% if e_pos &gt;= retract %}
+{% set e_pos = e_pos - retract %}
+{% else %}
+{% set e_pos = 0 %}
+{% endif %}
+{% endif %}
+
+{% if retract &gt;= e_pos %}
+{% if unretract &gt;= e_pos %}
+{% set unretract = unretract - e_pos %}
+{% else %}
+{% set unretract = 0 %}
+{% endif %}
+{% else %}
+{% set retract = e_pos + retract - unretract %}
+{% set unretract = 0 %}
+{% endif %}
+
+{% set runout_sensor_name = &quot;e%d_filament&quot; % (last_extruder_index)  %}
+{% set runout_sensor = &quot;filament_motion_sensor e%d_filament&quot; % (last_extruder_index) %}
+
+{% if &quot;z&quot; not in printer.toolhead.homed_axes %}
+{% set is_homed_z_before_paused = False %}
+{% endif %}
+
+{% if printer.print_task_config[&#x27;filament_exist&#x27;][last_extruder_index] == False %}
+{% set is_filament_exist = False %}
+{% endif %}
+
+{% if is_replenish == 0 and is_filament_exist == True %}
+INNER_CHECK_AND_RELOAD_FILAMENT_INFO EXTRUDER={last_extruder_index} IS_RUNOUT={is_runout}
+{% endif %}
+
+{% set auto_feeding_batch = printer[&#x27;gcode_macro AUTO_FEEDING_BATCH&#x27;] | default({}) %}
+{% set is_doing = auto_feeding_batch.doing | default(False) %}
+{% if is_doing == True %}
+{% set can_resume = False %}
+{% endif %}
+
+{% if is_filament_exist == False %}
+{% set can_resume = False %}
+{% endif %}
+
+{% if can_resume == True %}
+{% if is_replenish != 0 %}
+SET_ACTION_CODE ACTION=PRINT_REPLENISHING
+{% else %}
+SET_ACTION_CODE ACTION=PRINT_RESUMING
+{% endif %}
+
+M118 last extruder temp is {last_extruder_temp}, last extruder index is {last_extruder_index}
+
+
+{% if is_pause_on_err or &quot;xy&quot; not in printer.toolhead.homed_axes %}
+G28 X Y
+{% endif %}
+
+
+T{last_extruder_index} A0
+
+
+SM_PRINT_AUTO_FEED EXTRUDER={last_extruder_index}
+MOVE_TO_DISCARD_FILAMENT_POSITION
+
+{% if is_homed_z_before_paused == True %}
+
+G4 P200
+M400
+CHECK_FILAMENT_RUNOUT SENSOR={runout_sensor_name}
+
+
+M107
+M104 S{extruder0_temp} T0 A0
+M104 S{extruder1_temp} T1 A0
+M104 S{extruder2_temp} T2 A0
+M104 S{extruder3_temp} T3 A0
+
+
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout_on_pause}
+
+{% if extruder0_temp &gt;= 170 %}
+M109 S{extruder0_temp} T0 A0
+{% endif %}
+{% if extruder1_temp &gt;= 170 %}
+M109 S{extruder1_temp} T1 A0
+{% endif %}
+{% if extruder2_temp &gt;= 170 %}
+M109 S{extruder2_temp} T2 A0
+{% endif %}
+{% if extruder3_temp &gt;= 170 %}
+M109 S{extruder3_temp} T3 A0
+{% endif %}
+
+{% if last_extruder_temp &gt; 170 %}
+M109 S{last_extruder_temp} T{last_extruder_index} A0
+INNER_APPLY_FLOW_K EXTRUDER={printer.toolhead.extruder} APPLY=1
+_CLIENT_EXTRUDE LENGTH=20 SPEED=2
+INNER_APPLY_FLOW_K EXTRUDER={printer.toolhead.extruder} APPLY=0
+_CLIENT_RETRACT LENGTH={retract}
+M400
+M106 S255
+{% else %}
+M106 S255
+{% if last_extruder_temp &lt; 80 %}
+M104 S{last_extruder_temp} T{last_extruder_index} A0
+{% else %}
+M109 S{last_extruder_temp} T{last_extruder_index} A0
+{% endif %}
+{% set unretract = 0.0 %}
+{% endif %}
+
+M204 S10000
+M106 S255
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+G90
+G1 Y250 F12000
+
+CHECK_FILAMENT_RUNOUT SENSOR={runout_sensor_name}
+
+
+RESUME_BASE VELOCITY={params.VELOCITY | default(sp_move)} MOVE_ACCEL=10000 EXTRUDE={unretract}
+{% else %}
+RESUME_BASE VELOCITY={params.VELOCITY | default(sp_move)} MOVE=0
+{% endif %}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_pause_on_err VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=pos_e_compensation VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_runout VALUE=0
+{% else %}
+{% if is_filament_exist == False %}
+{% set error_id = 523 %}
+{% set error_index = last_extruder_index %}
+{% set error_code = 0 %}
+{% set error_message = &quot;e%d filament runout&quot; % (last_extruder_index) %}
+{% elif is_doing == True %}
+{% set error_id = 531 %}
+{% set error_index = 0 %}
+{% set error_code = 20 %}
+{% set error_message = &quot;!! auto feeding batch doing!&quot; %}
+{% else %}
+{% set error_id = 522 %}
+{% set error_index = 0 %}
+{% set error_code = 0 %}
+{% set error_message = &quot;resume error&quot; %}
+{% endif %}
+RAISE_EXCEPTION ID={error_id} INDEX={error_index} CODE={error_code} MSG=&#x27;{&quot;%s&quot; % error_message}&#x27; LEVEL=2
+{% endif %}
+SET_ACTION_CODE ACTION=IDLE</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>LOAD_PRINT_TASK_CONFIG</td><td>Registered</td><td>Load task configuration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M20</td><td>Registered</td><td>List virtual SD files.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M21</td><td>Registered</td><td>Initialize virtual SD interface.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M23</td><td>Registered</td><td>Select virtual SD file.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M24</td><td>Registered</td><td>Start or resume virtual SD print.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M25</td><td>Registered</td><td>Pause virtual SD print.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M26</td><td>Registered</td><td>Set virtual SD file position.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M27</td><td>Registered</td><td>Report virtual SD status.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M28</td><td>Registered</td><td>Legacy SD write/stop/delete command slots; actual U1 handler behavior not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M29</td><td>Registered</td><td>Legacy SD write/stop/delete command slots; actual U1 handler behavior not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M30</td><td>Registered</td><td>Legacy SD write/stop/delete command slots; actual U1 handler behavior not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M73</td><td>Registered</td><td>Report/update print progress and related metadata.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M117</td><td>Registered</td><td>Registered command; implementation not inspected.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M118</td><td>Registered</td><td>Registered command; implementation not inspected.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M118 extruder0 temp : {printer[&#x27;extruder&#x27;].target}
+M118 extruder1 temp : {printer[&#x27;extruder1&#x27;].target}
+M118 extruder2 temp : {printer[&#x27;extruder2&#x27;].target}
+M118 extruder3 temp : {printer[&#x27;extruder3&#x27;].target}
+M118 bed temp : {printer[&#x27;heater_bed&#x27;].target}
+M118 last extruder index : {last_extruder_index}
+M118 last extruder temp is {last_extruder_temp}, last extruder index is {last_extruder_index}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>PAUSE</td><td>Registered</td><td>Pauses the current print</td></tr><tr data-kind="native" data-blank="0"><td>PAUSE_BASE</td><td>Registered</td><td>Pauses the current print</td></tr><tr data-kind="macro" data-blank="0"><td>PRINT_END</td><td>Macro</td><td>Retract, move Z when homed, finalize task, optionally unload, park, turn off heaters/fans and reset pause/timeout state.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE, M220, _CLIENT_RETRACT, G90, G0, G91, RESPOND, M400, INNER_PRINT_END, SM_PRINT_END_AUTO_UNLOAD_FILAMENT, PARK_EXTRUDER, TURN_OFF_HEATERS, M107, SET_PURIFIER_MODE, SET_LED, SET_PAUSE_NEXT_LAYER, SET_PAUSE_AT_LAYER, M84, SET_IDLE_TIMEOUT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+{% set client = printer[&#x27;gcode_macro _CLIENT_VARIABLE&#x27;] | default({}) %}
+{% set retract = client.cancel_retract | default(5.0) | abs %}
+{% set move_z_max_heigh = client.move_z_max_heigh | default(270.5) | abs %}
+
+
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=False
+M220 S100
+
+_CLIENT_RETRACT LENGTH={retract}
+
+{% set current_pos = printer.gcode_move.gcode_position %}
+{% set delta_z = 0.0 %}
+{% if &quot;z&quot; in printer.toolhead.homed_axes %}
+{% if current_pos.z &lt; 195 %}
+G90
+G0 Z200 F2000
+{% elif current_pos.z &lt; 265 %}
+G91
+G0 Z5 F2000
+{% else %}
+{% if current_pos.z &lt; move_z_max_heigh - 2.0 %}
+{% set delta_z = 2.0 %}
+{% elif current_pos.z &lt; move_z_max_heigh %}
+{% set delta_z = move_z_max_heigh - current_pos.z %}
+{% else %}
+{% set delta_z = 0.0 %}
+{% endif %}
+G91
+G0 Z{delta_z} F2000
+{% endif %}
+G90
+{% else %}
+RESPOND TYPE=echo MSG=&#x27;Printer not homed Z&#x27;
+{% endif %}
+M400
+INNER_PRINT_END
+{% if &quot;xy&quot; in printer.toolhead.homed_axes %}
+SM_PRINT_END_AUTO_UNLOAD_FILAMENT
+PARK_EXTRUDER
+G90
+G0 X5 Y5 F3000
+{% else %}
+RESPOND TYPE=echo MSG=&#x27;Printer not homed XY&#x27;
+{% endif %}
+
+TURN_OFF_HEATERS
+M107
+M107 P2 S0
+SET_PURIFIER_MODE MODE=0
+{% if printer.print_task_config[&#x27;end_led_turn_off&#x27;] == True %}
+SET_LED LED=cavity_led WHITE=0
+{% endif %}
+SET_PAUSE_NEXT_LAYER ENABLE=0
+SET_PAUSE_AT_LAYER ENABLE=0 LAYER=0
+M84
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_pause_on_err VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=pos_e_compensation VALUE=False
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>PRINT_PRESTART_CHECK</td><td>Macro</td><td>Reject print start while automatic batch feeding is active.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set auto_feeding_batch = printer[&#x27;gcode_macro AUTO_FEEDING_BATCH&#x27;] | default({}) %}
+{% set is_doing = auto_feeding_batch.doing | default(False) %}
+{% if is_doing == True %}
+{action_raise_error(&#x27;{&quot;coded&quot;: &quot;0003-0531-0000-0021&quot;, &quot;msg&quot;: &quot;auto feeding batch is in progress, cannot start print&quot;, &quot;action&quot;: &quot;none&quot;}&#x27;)}
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>PRINT_START</td><td>Macro</td><td>Reset prime-line flags, apply calibrated K, reset feed temperature variables, disable steppers, reset E and speed factor.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE, FLOW_APPLY_CALIBRATE_K, M84, G92, M220</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% for i in range(printer.configfile.settings.printer.max_physical_extruder_num) %}
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_{i} VARIABLE=has_finished VALUE=False
+FLOW_APPLY_CALIBRATE_K EXTRUDER={i}
+{% endfor %}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder0_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder1_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder2_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder3_temp VALUE=0
+
+M84
+G92 E0
+M220 S100</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>RESET_PRINT_TASK_CONFIG</td><td>Registered</td><td>Reset task configuration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>RESPOND</td><td>Registered</td><td>Echo the message prepended with a prefix<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>RESPOND TYPE=echo MSG=&#x27;Printer not homed Z&#x27;
+RESPOND TYPE=echo MSG=&#x27;Printer not homed XY&#x27;
+RESPOND TYPE=echo MSG=&#x27;Printer not homed&#x27;
+RESPOND TYPE=echo MSG=&#x27;{&quot;%s, forced by pause_next_layer&quot; % pause_next_layer.call}&#x27;
+RESPOND TYPE=echo MSG=&#x27;{&quot;%s, forced by pause_at_layer [%d]&quot; % (pause_at_layer.call, pause_at_layer.layer)}&#x27;
+RESPOND TYPE=echo MSG=&#x27;{&quot;\&quot;%s\&quot; not hot enough&quot; % printer.toolhead.extruder}&#x27;
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro _FILAMENT_FEED_VARIABLE error!&quot;}&#x27;
+RESPOND TYPE=error MSG=&#x27;{&quot;extruder error: %d!&quot; % (extruder)}&#x27;
+RESPOND TYPE=error MSG=&#x27;{&quot;gcode_macro FEED_HANG_NEUTRAL error!&quot;}&#x27;</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>RESUME</td><td>Registered</td><td>Resumes the print from a pause</td></tr><tr data-kind="native" data-blank="0"><td>RESUME_BASE</td><td>Registered</td><td>Resumes the print from a pause<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>RESUME_BASE VELOCITY={params.VELOCITY | default(sp_move)} MOVE_ACCEL=10000 EXTRUDE={unretract}
+RESUME_BASE VELOCITY={params.VELOCITY | default(sp_move)} MOVE=0</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SAVE_CURRENT_PRINT_TASK_CONFIG</td><td>Registered</td><td>Save current task configuration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SDCARD_PRINT_FILE</td><td>Registered</td><td>Loads a SD file and starts the print.  May include files in subdirectories.</td></tr><tr data-kind="native" data-blank="0"><td>SDCARD_PRINT_FILE_WITH_PARAMETERS</td><td>Registered</td><td>Loads a SD file and starts the print.  May include files in subdirectories.</td></tr><tr data-kind="native" data-blank="1"><td>SDCARD_PRINT_TEST</td><td>Registered</td><td>Virtual SD print-test handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SDCARD_RESET_FILE</td><td>Registered</td><td>Clears a loaded SD File. Stops the print if necessary</td></tr><tr data-kind="native" data-blank="1"><td>SET_ACTION_CODE</td><td>Registered</td><td>Set the machine action code used by firmware/UI state logic.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_ACTION_CODE ACTION=PRINT_REPLENISHING
+SET_ACTION_CODE ACTION=PRINT_RESUMING
+SET_ACTION_CODE ACTION=IDLE
+SET_ACTION_CODE ACTION=PRINT_SWITCH_CHECKING
+SET_ACTION_CODE ACTION=PRINT_PREEXTRUDING</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_DISPLAY_TEXT</td><td>Registered</td><td>Set or clear the display message</td></tr><tr data-kind="native" data-blank="0"><td>SET_GCODE_VARIABLE</td><td>Registered</td><td>Set the value of a G-Code macro variable<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_{i} VARIABLE=has_finished VALUE=False
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder0_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder1_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder2_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder3_temp VALUE=0
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_pause_on_err VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=pos_e_compensation VALUE=False
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=last_extruder_index VALUE={extruder}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=last_extruder_temp VALUE={temp}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder0_temp VALUE={printer[&#x27;extruder&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder1_temp VALUE={printer[&#x27;extruder1&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder2_temp VALUE={printer[&#x27;extruder2&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=extruder3_temp VALUE={printer[&#x27;extruder3&#x27;].target}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=pos_e_compensation VALUE=True
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_runout VALUE=1
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_pause_on_err VALUE=True
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=last_extruder_index VALUE={params.REPLENISH_EXTRUDER}
+SET_GCODE_VARIABLE MACRO=INNER_RESUME VARIABLE=is_runout VALUE=0
+SET_GCODE_VARIABLE MACRO=SET_PRINT_STATS_INFO VARIABLE=pause_next_layer VALUE=&quot;{{ &#x27;enable&#x27;: ENABLE, &#x27;call&#x27;: MACRO }}&quot;
+SET_GCODE_VARIABLE MACRO=SET_PRINT_STATS_INFO VARIABLE=pause_at_layer VALUE=&quot;{{ &#x27;enable&#x27;: ENABLE, &#x27;layer&#x27;: LAYER, &#x27;call&#x27;: MACRO }}&quot;
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_0 VARIABLE=has_finished VALUE=True
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_1 VARIABLE=has_finished VALUE=True
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_2 VARIABLE=has_finished VALUE=True
+SET_GCODE_VARIABLE MACRO=SM_PRINT_START_LINE_EXTRUDER_3 VARIABLE=has_finished VALUE=True
+SET_GCODE_VARIABLE MACRO=INNER_DISCARD_FILAMENT_BASE_DISCARD VARIABLE=random_pos VALUE={random_pos + 1}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder0_temp VALUE={printer[&#x27;extruder&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder1_temp VALUE={printer[&#x27;extruder1&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder2_temp VALUE={printer[&#x27;extruder2&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=extruder3_temp VALUE={printer[&#x27;extruder3&#x27;].target}
+SET_GCODE_VARIABLE MACRO=AUTO_FEEDING_BATCH VARIABLE=doing VALUE=True</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SET_MAIN_STATE</td><td>Registered</td><td>Set main machine state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>SET_PAUSE_AT_LAYER</td><td>Macro</td><td>Schedule or disable a pause at a specified reported layer.<div class="meta"><b>Template inputs:</b> ENABLE (conditional or no explicit default); LAYER = pause_at_layer.layer; MACRO = pause_at_layer.call, True</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>description: Enable/disable a pause if a given layer number is reached
+gcode:
+
+{% set pause_at_layer = printer[&#x27;gcode_macro SET_PRINT_STATS_INFO&#x27;].pause_at_layer %}
+{% set ENABLE = params.ENABLE | int != 0 if params.ENABLE is defined
+else params.LAYER is defined %}
+{% set LAYER = params.LAYER | default(pause_at_layer.layer) | int %}
+{% set MACRO = params.MACRO | default(pause_at_layer.call, True) %}
+SET_GCODE_VARIABLE MACRO=SET_PRINT_STATS_INFO VARIABLE=pause_at_layer VALUE=&quot;{{ &#x27;enable&#x27;: ENABLE, &#x27;layer&#x27;: LAYER, &#x27;call&#x27;: MACRO }}&quot;</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SET_PAUSE_NEXT_LAYER</td><td>Macro</td><td>Schedule or disable a pause at the next SET_PRINT_STATS_INFO call.<div class="meta"><b>Template inputs:</b> ENABLE = 1; MACRO = pause_next_layer.call, True</div><div class="meta"><b>Direct static calls:</b> SET_GCODE_VARIABLE</div><details><summary>Loaded macro definition</summary><pre>description: Enable a pause if the next layer is reached
+gcode:
+
+{% set pause_next_layer = printer[&#x27;gcode_macro SET_PRINT_STATS_INFO&#x27;].pause_next_layer %}
+{% set ENABLE = params.ENABLE | default(1)|int != 0 %}
+{% set MACRO = params.MACRO | default(pause_next_layer.call, True) %}
+SET_GCODE_VARIABLE MACRO=SET_PRINT_STATS_INFO VARIABLE=pause_next_layer VALUE=&quot;{{ &#x27;enable&#x27;: ENABLE, &#x27;call&#x27;: MACRO }}&quot;</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SET_PRINT_EXTRUDER_MAP</td><td>Registered</td><td>Set print-task logical-to-physical extruder mapping.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_PRINT_FILAMENT_CONFIG</td><td>Registered</td><td>Set print-task filament configuration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_PRINT_PREFERENCES</td><td>Registered</td><td>Set print-task preferences.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>SET_PRINT_STATS_INFO</td><td>Macro</td><td>Wrap base print statistics update to trigger scheduled layer pauses.<div class="meta"><b>Template inputs:</b> CURRENT_LAYER (conditional or no explicit default); Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> RESPOND, SET_PAUSE_NEXT_LAYER, SET_PAUSE_AT_LAYER, SET_PRINT_STATS_INFO_BASE</div><details><summary>Loaded macro definition</summary><pre>rename_existing: SET_PRINT_STATS_INFO_BASE
+description: Overwrite, to get pause_next_layer and pause_at_layer feature
+variable_pause_next_layer: { &#x27;enable&#x27;: False, &#x27;call&#x27;: &quot;PAUSE&quot; }
+variable_pause_at_layer: { &#x27;enable&#x27;: False, &#x27;layer&#x27;: 0, &#x27;call&#x27;: &quot;PAUSE&quot; }
+gcode:
+
+{% if pause_next_layer.enable %}
+RESPOND TYPE=echo MSG=&#x27;{&quot;%s, forced by pause_next_layer&quot; % pause_next_layer.call}&#x27;
+{pause_next_layer.call}
+SET_PAUSE_NEXT_LAYER ENABLE=0
+{% elif pause_at_layer.enable and params.CURRENT_LAYER is defined and params.CURRENT_LAYER | int == pause_at_layer.layer %}
+RESPOND TYPE=echo MSG=&#x27;{&quot;%s, forced by pause_at_layer [%d]&quot; % (pause_at_layer.call, pause_at_layer.layer)}&#x27;
+{pause_at_layer.call}
+SET_PAUSE_AT_LAYER ENABLE=0
+{% endif %}
+SET_PRINT_STATS_INFO_BASE {rawparams}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_PRINT_STATS_INFO_BASE</td><td>Registered</td><td>Renamed underlying print statistics handler.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_PRINT_STATS_INFO_BASE {rawparams}</pre></details><details><summary>Registered help</summary><pre>Renamed builtin of &#x27;SET_PRINT_STATS_INFO&#x27;</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SET_PRINT_TASK_PARAMETERS</td><td>Registered</td><td>Set task parameters.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_PRINT_USED_EXTRUDERS</td><td>Registered</td><td>Mark physical extruders used for the print.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SHOW_STATE_RULES</td><td>Registered</td><td>Display machine-state rules.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>TIMELAPSE_IGNORE</td><td>Registered</td><td>Timelapse ignore control; exact interface not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>TIMELAPSE_START</td><td>Registered</td><td>Start timelapse recording</td></tr><tr data-kind="native" data-blank="0"><td>TIMELAPSE_STOP</td><td>Registered</td><td>Stop timelapse recording</td></tr><tr data-kind="native" data-blank="0"><td>TIMELAPSE_TAKE_FRAME</td><td>Registered</td><td>Trigger timelapse photo capture</td></tr></tbody></table></section><section id="s4"><h2>Heating, cooling and accessories <span class="meta">(26)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="1"><td>GET_PURIFIER</td><td>Registered</td><td>Query purifier information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>INNER_HEAT_TO_LOADED_FILAMENT_TEMP</td><td>Registered</td><td>Set nozzle temperature based on loaded-filament metadata and/or supplied target.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>INNER_HEAT_TO_LOADED_FILAMENT_TEMP S={temp} T={extruder} A=0 DELTA={delta}
+INNER_HEAT_TO_LOADED_FILAMENT_TEMP T={extruder} A=0 DELTA={delta}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M104</td><td>Registered</td><td>Set nozzle temperature; U1 uses tool-specific extensions.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M104 S{pause_temp} T0 A0
+M104 S{pause_temp} T1 A0
+M104 S{pause_temp} T2 A0
+M104 S{pause_temp} T3 A0
+M104 S{extruder0_temp} T0 A0
+M104 S{extruder1_temp} T1 A0
+M104 S{extruder2_temp} T2 A0
+M104 S{extruder3_temp} T3 A0
+M104 S{last_extruder_temp} T{last_extruder_index} A0
+M104 S0
+M104 S{temp} T{extruder} A0
+M104 S170
+M104 S0 T0 A0
+M104 S0 T1 A0
+M104 S0 T2 A0
+M104 S0 T3 A0
+M104 {tool} S{nozzle_temps[tool]} A0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M105</td><td>Registered</td><td>Report temperatures.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M106</td><td>Registered</td><td>Set fan output; U1 supports fan selectors.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M106 S255
+M106 S0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M107</td><td>Registered</td><td>Stop fan output; U1 supports fan selectors.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M107 P2 S0
+M107 P2
+M107 P3</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M109</td><td>Registered</td><td>Set/wait for nozzle temperature; U1 uses tool-specific extensions.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M109 S{printer[printer.toolhead.extruder].target}
+M109 S{extruder0_temp} T0 A0
+M109 S{extruder1_temp} T1 A0
+M109 S{extruder2_temp} T2 A0
+M109 S{extruder3_temp} T3 A0
+M109 S{last_extruder_temp} T{last_extruder_index} A0
+M109 S{temp}
+M109 S{target_temp}
+M109 S170
+M109 T0 A0 S{heat_temp}
+M109 T1 A0 S{heat_temp}
+M109 T2 A0 S{heat_temp}
+M109 T3 A0 S{heat_temp}
+M109 T0 A0 S{temp}
+M109 T1 A0 S{temp}
+M109 T2 A0 S{temp}
+M109 T3 A0 S{temp}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M140</td><td>Registered</td><td>Set bed temperature without waiting.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M140 S{bed_temp}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M190</td><td>Registered</td><td>Set bed temperature and wait.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M190 S{bed_temp}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>PID_CALIBRATE</td><td>Registered</td><td>Run PID calibration test</td></tr><tr data-kind="native" data-blank="1"><td>RECORD_TEMPERATURE</td><td>Registered</td><td>Temperature recording handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>RESTORE_FAN</td><td>Registered</td><td>Restore original fan speed</td></tr><tr data-kind="native" data-blank="0"><td>SET_FAN_SPEED</td><td>Registered</td><td>Sets the speed of a fan<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_FAN_SPEED FAN=cavity_fan SPEED=1
+SET_FAN_SPEED FAN=cavity_fan SPEED=0</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_HEATER_FAN</td><td>Registered</td><td>Set the speed of a heater fan (0.0 to 1.0)</td></tr><tr data-kind="native" data-blank="0"><td>SET_HEATER_TEMPERATURE</td><td>Registered</td><td>Sets a heater temperature</td></tr><tr data-kind="native" data-blank="0"><td>SET_LED</td><td>Registered</td><td>Set the color of an LED<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_LED LED=cavity_led WHITE=0
+SET_LED LED=cavity_led WHITE=1</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_LED_TEMPLATE</td><td>Registered</td><td>Assign a display_template to an LED</td></tr><tr data-kind="native" data-blank="0"><td>SET_PID_PROFILE</td><td>Registered</td><td>Sets active PID profile</td></tr><tr data-kind="native" data-blank="0"><td>SET_PIN</td><td>Registered</td><td>Set the value of an output pin</td></tr><tr data-kind="native" data-blank="0"><td>SET_PROBE_FAN</td><td>Registered</td><td>Set fan speed for probing</td></tr><tr data-kind="native" data-blank="1"><td>SET_PURIFIER</td><td>Registered</td><td>Configure purifier operation.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_PURIFIER_MODE</td><td>Registered</td><td>Select purifier operating mode.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_PURIFIER_MODE MODE=0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>SM_PRINT_EXTRUDER_PREHEAT</td><td>Macro</td><td>Set target temperature for a valid physical extruder marked as used.<div class="meta"><b>Template inputs:</b> EXTRUDER = 999; TEMP = 140</div><div class="meta"><b>Direct static calls:</b> M104</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set extruder = params.EXTRUDER | default(999) | int %}
+{% set temp = params.TEMP | default(140) | int %}
+{% if extruder &gt;= 0 and
+extruder &lt; printer.configfile.settings.printer.max_physical_extruder_num
+and printer.print_task_config[&#x27;extruders_used&#x27;][extruder] %}
+M104 S{temp} T{extruder} A0
+{% endif %}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>TEMPERATURE_WAIT</td><td>Registered</td><td>Wait for a temperature on a sensor</td></tr><tr data-kind="native" data-blank="0"><td>TURN_OFF_HEATERS</td><td>Registered</td><td>Turn off all heaters</td></tr><tr data-kind="native" data-blank="1"><td>WAIT_CHAMBER_TEMP</td><td>Registered</td><td>Chamber-temperature wait handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr></tbody></table></section><section id="s5"><h2>Motion, homing and coordinate state <span class="meta">(46)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="1"><td>ENTER_HOMING_ORIGIN_CALIBRATION</td><td>Registered</td><td>Enter or leave homing-origin calibration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXIT_HOMING_ORIGIN_CALIBRATION</td><td>Registered</td><td>Enter or leave homing-origin calibration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G0</td><td>Registered</td><td>Linear move (including extrusion where applicable).<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>G0 Z200 F2000
+G0 Z5 F2000
+G0 Z{delta_z} F2000
+G0 X5 Y5 F3000
+G0 Y26.5
+G0 X-2 Y26.5
+G0 X-1 Y1 F500
+G0 X-1 Y-1
+G0 X1.25 Y-0.5
+G0 X-1.5 Y1.5
+G0 X-0.5 Y-1
+G0 X1 Y-0.5
+G0 Y-0.8
+G0 X6
+G0 X-10 Y26.5
+G0 X7 Y26.5
+G0 Z3 F5000
+G0 X10 Y3 Z2 F18000
+G0 E-0.5
+G0 X60 Y3 Z2 F18000
+G0 X110 Y3 Z2 F18000
+G0 X160 Y3 Z2 F18000
+G0 Z150 F12000
+G0 X135 Y5 F12000
+G0 X5 Y140 F12000
+G0 Z2 F1200
+G0 Z2
+G0 F3000 Z-0.75
+G0 F3000 Z0.75</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G1</td><td>Registered</td><td>Linear move (including extrusion where applicable).<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>G1 E10 F150
+G1 Y250 F12000
+G1 E{length} F{(speed | float | abs) * 60}
+G1 Z0.2
+G1 X40 E15 F360
+G1 Z3
+G1 F{speed}
+G1 Y10
+G1 X-1 Y15
+G1 X-4 Y-10
+G1 X5 Y-5
+G1 X-5 Y10
+G1 X1 Y5
+G1 X4 Y-15
+G1 X-2 Y-15
+G1 X-2 Y15
+G1 X5 Y-15
+G1 Y-15
+G1 X-1 Y-8
+G1 X5 Y-7
+G1 Y-10
+G1 X1 Y15
+G1 X4 Y-10
+G1 X-5 Y-5
+G1 X5 Y10
+G1 X-1 Y5
+G1 X-4 Y-15
+G1 X2 Y-15
+G1 X2 Y15
+G1 X-5 Y-15
+G1 X1 Y-8
+G1 X-5 Y-7
+G1 Y-{discard_position}
+G1 X-10
+G1 X10
+G1 Y{discard_position}
+G1 Y-1
+G1 X-9.5
+G1 X9.5
+G1 Y1
+G1 E{length} F{speed}
+G1 E70 F{speed}
+G1 E-{retract_length}
+G1 Z2 F2000
+G1 X195 Y16 F30000
+G1 X{pos_x} Y{pos_y} F30000
+G1 E30 F60
+G1 E30 F210
+G1 E30 F200
+G1 E30 F300
+G1 E5 F60
+G1 E-27 F2700
+G1 E-5.5 F40
+G1 E-37.5 F1500
+G1 E57 F210
+G1 E3 F300
+G1 E5 F600
+G1 E57 F400
+G1 E3 F1500
+G1 E20 F210
+G1 E10 F300
+G1 E-35 F3000
+G1 E-5 F50
+G1 E25 F1000
+G1 E15 F1500
+G1 E-35 F3300
+G1 E-5 F25
+G1 E-30 F1500
+G1 E25 F400
+G1 E15 F900
+G1 E20 F400
+G1 E10 F1500
+G1 E-10 F300
+G1 E-20 F360
+G1 E-10 F360
+G1 E30 F600
+G1 E-20 F1200
+G1 E5 F120
+G1 E-10 F600
+G1 Z150 F1800
+G1 Z-5 F600</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G2</td><td>Registered</td><td>Clockwise arc move.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G3</td><td>Registered</td><td>Counterclockwise arc move.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G4</td><td>Registered</td><td>Dwell.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>G4 P200
+G4 P5000
+G4 P3000
+G4 P4000
+G4 P{pause_time}
+G4 P2000
+G4 P1500
+G4 P1000</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G17</td><td>Registered</td><td>Select XY, XZ or YZ arc plane respectively.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G18</td><td>Registered</td><td>Select XY, XZ or YZ arc plane respectively.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G19</td><td>Registered</td><td>Select XY, XZ or YZ arc plane respectively.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G20</td><td>Registered</td><td>Inch-mode command slot; upstream Klipper rejects inch mode, verify this fork.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G21</td><td>Registered</td><td>Millimetre units.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G28</td><td>Registered</td><td>Home selected axes or all axes, through the configured U1 homing path.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>G28 X Y
+G28 X
+G28 Y
+G28 Z</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G90</td><td>Registered</td><td>Absolute coordinate mode.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G91</td><td>Registered</td><td>Relative coordinate mode.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>G92</td><td>Registered</td><td>Set current G-code position.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>G92 E0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>GET_POSITION</td><td>Registered</td><td>Return information on the current location of the toolhead</td></tr><tr data-kind="native" data-blank="1"><td>HOMING_PRECISE_COREXY</td><td>Registered</td><td>Run precise CoreXY homing.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>HOMING_PRECISE_COREXY FORCE_CALIBRATION={force_calibration}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>HOMING_PRECISE_COREXY_ADVANCED</td><td>Registered</td><td>Run advanced precise CoreXY homing handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M18</td><td>Registered</td><td>Disable steppers.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M82</td><td>Registered</td><td>Absolute extrusion mode.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M83</td><td>Registered</td><td>Relative extrusion mode.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M84</td><td>Registered</td><td>Disable steppers.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M114</td><td>Registered</td><td>Report position.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M119</td><td>Registered</td><td>Report endstop state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M204</td><td>Registered</td><td>Set motion acceleration.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M204 S10000
+M204 S{accel}
+M204 S5000</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M220</td><td>Registered</td><td>Set speed factor.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>M220 S100</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M221</td><td>Registered</td><td>Set extrusion factor.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M400</td><td>Registered</td><td>Wait for queued motion to finish.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>QUERY_ENDSTOPS</td><td>Registered</td><td>Report on the status of each endstop</td></tr><tr data-kind="native" data-blank="0"><td>RESTORE_GCODE_STATE</td><td>Registered</td><td>Restore a previously saved G-Code state<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>RESTORE_GCODE_STATE NAME=preextrude
+RESTORE_GCODE_STATE NAME=DETECT_NOZZLE
+RESTORE_GCODE_STATE NAME=auto_clean_t0
+RESTORE_GCODE_STATE NAME=auto_clean_t1
+RESTORE_GCODE_STATE NAME=auto_clean_t2
+RESTORE_GCODE_STATE NAME=auto_clean_t3
+RESTORE_GCODE_STATE NAME=manual_clean_t0
+RESTORE_GCODE_STATE NAME=manual_clean_t1
+RESTORE_GCODE_STATE NAME=manual_clean_t2
+RESTORE_GCODE_STATE NAME=manual_clean_t3
+RESTORE_GCODE_STATE NAME=wait_cool_t0
+RESTORE_GCODE_STATE NAME=wait_cool_t1
+RESTORE_GCODE_STATE NAME=wait_cool_t2
+RESTORE_GCODE_STATE NAME=wait_cool_t3
+RESTORE_GCODE_STATE NAME=shake_z</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SAVE_GCODE_STATE</td><td>Registered</td><td>Save G-Code coordinate state<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SAVE_GCODE_STATE NAME=preextrude
+SAVE_GCODE_STATE NAME=DETECT_NOZZLE
+SAVE_GCODE_STATE NAME=auto_clean_t0
+SAVE_GCODE_STATE NAME=auto_clean_t1
+SAVE_GCODE_STATE NAME=auto_clean_t2
+SAVE_GCODE_STATE NAME=auto_clean_t3
+SAVE_GCODE_STATE NAME=manual_clean_t0
+SAVE_GCODE_STATE NAME=manual_clean_t1
+SAVE_GCODE_STATE NAME=manual_clean_t2
+SAVE_GCODE_STATE NAME=manual_clean_t3
+SAVE_GCODE_STATE NAME=wait_cool_t0
+SAVE_GCODE_STATE NAME=wait_cool_t1
+SAVE_GCODE_STATE NAME=wait_cool_t2
+SAVE_GCODE_STATE NAME=wait_cool_t3
+SAVE_GCODE_STATE NAME=shake_z</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SENSORLESS_HOME_X</td><td>Macro</td><td>Wait 2 seconds then home X.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> G4, G28</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+
+
+
+
+
+
+
+
+G4 P2000
+
+G28 X</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SENSORLESS_HOME_Y</td><td>Macro</td><td>Wait 1.5 seconds then home Y.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> G4, G28</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+
+
+
+
+
+
+
+
+G4 P1500
+
+G28 Y</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>SENSORLESS_HOME_Z</td><td>Macro</td><td>Set reduced Z motor current, home Z, move Z -5 mm relative, restore configured current.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_TMC_CURRENT, G4, G28, G91, G1, G90</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set HOME_CUR = 0.700 %}
+{% set driver_config = printer.configfile.settings[&#x27;tmc2209 stepper_z&#x27;] %}
+{% set RUN_CUR = driver_config.run_current %}
+
+SET_TMC_CURRENT STEPPER=stepper_z CURRENT={HOME_CUR}
+
+G4 P1000
+
+G28 Z
+
+G91
+G1 Z-5 F600
+G90
+
+SET_TMC_CURRENT STEPPER=stepper_z CURRENT={RUN_CUR}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_GCODE_OFFSET</td><td>Registered</td><td>Set a virtual offset to g-code positions</td></tr><tr data-kind="native" data-blank="0"><td>SET_IDLE_TIMEOUT</td><td>Registered</td><td>Set the idle timeout in seconds<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout_on_pause}</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SET_MAX_E_ACCEL</td><td>Registered</td><td>Set extrusion acceleration limit.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_MAX_E_VELOCITY</td><td>Registered</td><td>Set extrusion velocity limit.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_MAX_Z_ACCEL</td><td>Registered</td><td>Set Z acceleration limit.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_MAX_Z_ACCEL A=780
+SET_MAX_Z_ACCEL A=300</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SET_MAX_Z_VELOCITY</td><td>Registered</td><td>Set Z velocity limit.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_MAX_Z_VELOCITY V=50
+SET_MAX_Z_VELOCITY V=30</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_STEPPER_ENABLE</td><td>Registered</td><td>Enable/disable individual stepper by name</td></tr><tr data-kind="native" data-blank="0"><td>SET_VELOCITY_LIMIT</td><td>Registered</td><td>Set printer velocity limits</td></tr><tr data-kind="macro" data-blank="0"><td>SHAKE_Z</td><td>Macro</td><td>Oscillate Z with temporarily elevated Z limits, then restore specified limits and G-code state.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, G91, G0, SET_MAX_Z_ACCEL, SET_MAX_Z_VELOCITY, M204, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+SAVE_GCODE_STATE NAME=shake_z
+G91
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+SET_MAX_Z_ACCEL A=780
+SET_MAX_Z_VELOCITY V=50
+M204 S5000
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+G0 F3000 Z-0.75
+G0 F3000 Z0.75
+SET_MAX_Z_ACCEL A=300
+SET_MAX_Z_VELOCITY V=30
+RESTORE_GCODE_STATE NAME=shake_z</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>STEPPER_BUZZ</td><td>Registered</td><td>Oscillate a given stepper to help id it</td></tr><tr data-kind="macro" data-blank="0"><td>_HOMING_PRECISE_COREXY_ADVANCED</td><td>Macro</td><td>Home Y and X and run precise CoreXY homing.<div class="meta"><b>Template inputs:</b> FORCE_CALIBRATION = 0</div><div class="meta"><b>Direct static calls:</b> SENSORLESS_HOME_Y, SENSORLESS_HOME_X, HOMING_PRECISE_COREXY</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set force_calibration = params.FORCE_CALIBRATION|default(0)|int %}
+SENSORLESS_HOME_Y
+SENSORLESS_HOME_X
+HOMING_PRECISE_COREXY FORCE_CALIBRATION={force_calibration}</pre></details></td></tr></tbody></table></section><section id="s6"><h2>Bed leveling and probing <span class="meta">(36)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="macro" data-blank="0"><td>AUTO_BED_MESH_CALIBRATE</td><td>Macro</td><td>Heat bed, wait for target, dwell, and run bed mesh calibration.<div class="meta"><b>Template inputs:</b> PAUSE_TIME = 120000; TEMP = 55</div><div class="meta"><b>Direct static calls:</b> G90, M140, G0, M190, G4, BED_MESH_CALIBRATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set bed_temp = params.TEMP|default(55)|float %}
+{% set pause_time = params.PAUSE_TIME|default(120000)|int %}
+G90
+M140 S{bed_temp}
+G0 Z2
+M190 S{bed_temp}
+G4 P{pause_time}
+BED_MESH_CALIBRATE</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>AUTO_SCREWS_TILT_ADJUST</td><td>Registered</td><td>Automatically adjust bed leveling screws by probing until within tolerance.</td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_DETECT_PLATE</td><td>Registered</td><td>Plate detection stage of screw adjustment.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_ENTRY</td><td>Registered</td><td>Enter automatic screw adjustment workflow.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_EXIT</td><td>Registered</td><td>Exit screw adjustment workflow.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_HOMING</td><td>Registered</td><td>Homing stage of screw adjustment.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_MANUAL_TUNING</td><td>Registered</td><td>Manual tuning stage of screw adjustment.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_PROBE_REFERENCE_POINTS</td><td>Registered</td><td>Probe reference points for screw adjustment.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>AUTO_SCREWS_TILT_ADJUST_RESET_TO_INITIAL</td><td>Registered</td><td>Reset screw-adjustment workflow to initial state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_CALIBRATE</td><td>Registered</td><td>Perform Mesh Bed Leveling</td></tr><tr data-kind="native" data-blank="1"><td>BED_MESH_CALIBRATE_PREPARE</td><td>Registered</td><td>Prepare bed mesh calibration.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_CLEAR</td><td>Registered</td><td>Clear the Mesh so no z-adjustment is made</td></tr><tr data-kind="native" data-blank="1"><td>BED_MESH_CLEAR_MANUAL_LEVELING_REQUIRED</td><td>Registered</td><td>Clear manual-leveling-required state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_MAP</td><td>Registered</td><td>Serialize mesh and output to terminal</td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_OFFSET</td><td>Registered</td><td>Add X/Y offsets to the mesh lookup</td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_OUTPUT</td><td>Registered</td><td>Retrieve interpolated grid of probed z-points</td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_OUTPUT_FILE</td><td>Registered</td><td>Retrieve interpolated grid of probed z-points to file</td></tr><tr data-kind="native" data-blank="0"><td>BED_MESH_PROFILE</td><td>Registered</td><td>Bed Mesh Persistent Storage management</td></tr><tr data-kind="native" data-blank="1"><td>BED_PRELEVELING_SCAN</td><td>Registered</td><td>Perform pre-leveling scan.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DETECT_BED_PLATE</td><td>Registered</td><td>Bed-plate detection handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>FREQUENCY_MEASURE</td><td>Registered</td><td>Start/stop frequency messurement of inductance coil</td></tr><tr data-kind="native" data-blank="0"><td>FREQUENCY_QUERY</td><td>Registered</td><td>Query current frequency of inductance coil</td></tr><tr data-kind="native" data-blank="1"><td>INDUCTANCE_COIL_PROBE_QUERY</td><td>Registered</td><td>Query inductance-coil probing information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>INDUCTANCE_COIL_QUERY</td><td>Registered</td><td>QUERY inductance coil information</td></tr><tr data-kind="native" data-blank="0"><td>MANUAL_PROBE</td><td>Registered</td><td>Start manual probe helper script</td></tr><tr data-kind="native" data-blank="0"><td>PROBE</td><td>Registered</td><td>Probe Z-height at current XY position<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>PROBE SAMPLES=2 SAMPLES_TOLERANCE=0.1</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>PROBE_ACCURACY</td><td>Registered</td><td>Probe Z-height accuracy at current XY position</td></tr><tr data-kind="native" data-blank="0"><td>PROBE_BED_CONTACT</td><td>Registered</td><td>Probe bed by moving nozzle down until it touches the bed</td></tr><tr data-kind="native" data-blank="0"><td>PROBE_CALIBRATE</td><td>Registered</td><td>Calibrate the probe&#x27;s z_offset</td></tr><tr data-kind="native" data-blank="0"><td>QUERY_PROBE</td><td>Registered</td><td>Return the status of the z-probe</td></tr><tr data-kind="native" data-blank="1"><td>SET_PROBE_TRIG_FREQ</td><td>Registered</td><td>Set probe trigger frequency.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_TRIG_FREQ</td><td>Registered</td><td>Setting the trigger frequency of the inductance coil</td></tr><tr data-kind="native" data-blank="0"><td>Z_ENDSTOP_CALIBRATE</td><td>Registered</td><td>Calibrate a Z endstop</td></tr><tr data-kind="native" data-blank="0"><td>Z_OFFSET_APPLY_ENDSTOP</td><td>Registered</td><td>Adjust the z endstop_position</td></tr><tr data-kind="native" data-blank="0"><td>Z_OFFSET_APPLY_PROBE</td><td>Registered</td><td>Adjust the probe&#x27;s z_offset</td></tr><tr data-kind="macro" data-blank="0"><td>_DETECT_PLATE</td><td>Macro</td><td>Probe twice with 0.1 mm sample tolerance; stores plate-detection geometry variables.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> PROBE</div><details><summary>Loaded macro definition</summary><pre>variable_hole_x: 13
+variable_hole_y: 233
+variable_hole_z: 3
+variable_solid_x: 13
+variable_solid_y: 220
+variable_solid_z: 3
+variable_delta_z: 1.1
+variable_check_ok_lift_z: 5
+variable_check_fail_lift_z: 150
+variable_move_speed: 200
+gcode:
+
+PROBE SAMPLES=2 SAMPLES_TOLERANCE=0.1</pre></details></td></tr></tbody></table></section><section id="s7"><h2>Tool offset calibration <span class="meta">(41)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_AUTO_CLEAN</td><td>Registered</td><td>Dispatch automatic cleaning stage.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_CHECK_TARGET_TEMP</td><td>Registered</td><td>Check calibration target temperature.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_DETECT_PLATE</td><td>Registered</td><td>Dispatch plate-detection stage.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_EXIT</td><td>Registered</td><td>Exit calibration workflow.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_GET_STATUS</td><td>Registered</td><td>Get calibration status.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_HEAT</td><td>Registered</td><td>Dispatch tool heating stage.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_MANUAL_CLEAN</td><td>Registered</td><td>Dispatch manual cleaning stage.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_PREHEAT</td><td>Registered</td><td>Dispatch calibration preheat.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_PREHOMING</td><td>Registered</td><td>Dispatch offset-calibration homing preparation.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_PRESTART</td><td>Registered</td><td>Dispatch offset-calibration prestart stage.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE</td><td>Registered</td><td>Dispatch tool-specific offset probing.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T0
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T1
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T2
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T3</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE_ALL</td><td>Macro</td><td>Dispatch probe calibration for all four tools, then move Z to 150.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE, G90, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T0
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T1
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T2
+EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE TOOL_ID=T3
+G90
+G1 Z150 F1800</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_SAVE_RESULT</td><td>Registered</td><td>Save calibration result.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>EXTRUDER_OFFSET_ACTION_SAVE_RESULT FORCE_SAVE=0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>EXTRUDER_OFFSET_ACTION_WAIT_COOL</td><td>Registered</td><td>Dispatch tool cooling stage.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>PROBE_XYZ_OFFSET_CALIBRATE</td><td>Registered</td><td>Probe the x y z position of a specified place<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>PROBE_XYZ_OFFSET_CALIBRATE  Z_PROBE_Y_MOVE_OFFSET=-1 SAMPLE_RETRACT_DIST=1 SAMPLES_AXIS=1 SAMPLE_DIR=1 PROBE_FAST_SPEED=2 PROBE_SPEED=2 SAMPLE_DIST=20 SAMPLES_TOLERANCE=0.02 SAMPLES_TOLERANCE_RETRIES=10 SAMPLES=3 HORIZONTAL_MOVE_X=13 HORIZONTAL_MOVE_Y=234.5 HORIZONTAL_MOVE_Z=2 RETRACT_Z_HIGHT=0.7 SAMPLE_TRIG_FREQ=450 PROBE_XYZ_MODE=1 HORIZONTAL_DIST=5 PROBE_POINTS=10 WAIT_BEFORE_SETUP=0.1 WAIT_AFTER_SETUP=0.05 SAVE_INFO=1</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>XYZ_OFFSET_CALIBRATE</td><td>Macro</td><td>Run PROBE_XYZ_OFFSET_CALIBRATE with fixed probing settings and SAVE_INFO=1.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> PROBE_XYZ_OFFSET_CALIBRATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+PROBE_XYZ_OFFSET_CALIBRATE  Z_PROBE_Y_MOVE_OFFSET=-1 SAMPLE_RETRACT_DIST=1 SAMPLES_AXIS=1 SAMPLE_DIR=1 PROBE_FAST_SPEED=2 PROBE_SPEED=2 SAMPLE_DIST=20 SAMPLES_TOLERANCE=0.02 SAMPLES_TOLERANCE_RETRIES=10 SAMPLES=3 HORIZONTAL_MOVE_X=13 HORIZONTAL_MOVE_Y=234.5 HORIZONTAL_MOVE_Z=2 RETRACT_Z_HIGHT=0.7 SAMPLE_TRIG_FREQ=450 PROBE_XYZ_MODE=1 HORIZONTAL_DIST=5 PROBE_POINTS=10 WAIT_BEFORE_SETUP=0.1 WAIT_AFTER_SETUP=0.05 SAVE_INFO=1</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>XYZ_OFFSET_CALIBRATE_ALL</td><td>Macro</td><td>Select and calibrate all four physical tools, then save results.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> T0, G90, G0, XYZ_OFFSET_CALIBRATE, T1, T2, T3, EXTRUDER_OFFSET_ACTION_SAVE_RESULT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+T0 A0
+G90
+G0 Z2 F1200
+XYZ_OFFSET_CALIBRATE
+T1 A0
+XYZ_OFFSET_CALIBRATE
+T2 A0
+XYZ_OFFSET_CALIBRATE
+T3 A0
+XYZ_OFFSET_CALIBRATE
+EXTRUDER_OFFSET_ACTION_SAVE_RESULT FORCE_SAVE=0</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_AUTO_CLEAN_T0</td><td>Macro</td><td>Select tool, extrude/retract according to nozzle size and softness, clear waste, return to idle position.<div class="meta"><b>Template inputs:</b> NOZZLE_DIAMETER = 0.4; SOFT = 0</div><div class="meta"><b>Direct static calls:</b> T0, SAVE_GCODE_STATE, MOVE_TO_DISCARD_FILAMENT_POSITION, G90, M204, M83, G1, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_soft = params.SOFT | default(0) | int %}
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+
+T0 A0
+SAVE_GCODE_STATE NAME=auto_clean_t0
+MOVE_TO_DISCARD_FILAMENT_POSITION
+G90
+M204 S10000
+M83
+{% if nozzle_diameter &lt; 0.3 %}
+{% if filament_soft == 0 %}
+G1 E30 F210
+G1 E-20 F360
+{% else %}
+G1 E5 F60
+G1 E-10 F360
+{% endif %}
+{% else %}
+{% if filament_soft == 0 %}
+G1 E30 F600
+G1 E-20 F1200
+{% else %}
+G1 E5 F120
+G1 E-10 F600
+{% endif %}
+{% endif %}
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=4
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+RESTORE_GCODE_STATE NAME=auto_clean_t0</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_AUTO_CLEAN_T1</td><td>Macro</td><td>Select tool, extrude/retract according to nozzle size and softness, clear waste, return to idle position.<div class="meta"><b>Template inputs:</b> NOZZLE_DIAMETER = 0.4; SOFT = 0</div><div class="meta"><b>Direct static calls:</b> T1, SAVE_GCODE_STATE, MOVE_TO_DISCARD_FILAMENT_POSITION, G90, M204, M83, G1, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_soft = params.SOFT | default(0) | int %}
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+
+T1 A0
+SAVE_GCODE_STATE NAME=auto_clean_t1
+MOVE_TO_DISCARD_FILAMENT_POSITION
+G90
+M204 S10000
+M83
+{% if nozzle_diameter &lt; 0.3 %}
+{% if filament_soft == 0 %}
+G1 E30 F210
+G1 E-20 F360
+{% else %}
+G1 E5 F60
+G1 E-10 F360
+{% endif %}
+{% else %}
+{% if filament_soft == 0 %}
+G1 E30 F600
+G1 E-20 F1200
+{% else %}
+G1 E5 F120
+G1 E-10 F600
+{% endif %}
+{% endif %}
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=4
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+RESTORE_GCODE_STATE NAME=auto_clean_t1</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_AUTO_CLEAN_T2</td><td>Macro</td><td>Select tool, extrude/retract according to nozzle size and softness, clear waste, return to idle position.<div class="meta"><b>Template inputs:</b> NOZZLE_DIAMETER = 0.4; SOFT = 0</div><div class="meta"><b>Direct static calls:</b> T2, SAVE_GCODE_STATE, MOVE_TO_DISCARD_FILAMENT_POSITION, M204, G90, M83, G1, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_soft = params.SOFT | default(0) | int %}
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+
+T2 A0
+SAVE_GCODE_STATE NAME=auto_clean_t2
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M204 S10000
+G90
+M83
+{% if nozzle_diameter &lt; 0.3 %}
+{% if filament_soft == 0 %}
+G1 E30 F210
+G1 E-20 F360
+{% else %}
+G1 E5 F60
+G1 E-10 F360
+{% endif %}
+{% else %}
+{% if filament_soft == 0 %}
+G1 E30 F600
+G1 E-20 F1200
+{% else %}
+G1 E5 F120
+G1 E-10 F600
+{% endif %}
+{% endif %}
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=4
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+RESTORE_GCODE_STATE NAME=auto_clean_t2</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_AUTO_CLEAN_T3</td><td>Macro</td><td>Select tool, extrude/retract according to nozzle size and softness, clear waste, return to idle position.<div class="meta"><b>Template inputs:</b> NOZZLE_DIAMETER = 0.4; SOFT = 0</div><div class="meta"><b>Direct static calls:</b> T3, SAVE_GCODE_STATE, MOVE_TO_DISCARD_FILAMENT_POSITION, G90, M204, M83, G1, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD, MOVE_TO_XY_IDLE_POSITION_EXTRUDER, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set filament_soft = params.SOFT | default(0) | int %}
+{% set nozzle_diameter = params.NOZZLE_DIAMETER | default(0.4) | float %}
+
+T3 A0
+SAVE_GCODE_STATE NAME=auto_clean_t3
+MOVE_TO_DISCARD_FILAMENT_POSITION
+G90
+M204 S10000
+M83
+{% if nozzle_diameter &lt; 0.3 %}
+{% if filament_soft == 0 %}
+G1 E30 F210
+G1 E-20 F360
+{% else %}
+G1 E5 F60
+G1 E-10 F360
+{% endif %}
+{% else %}
+{% if filament_soft == 0 %}
+G1 E30 F600
+G1 E-20 F1200
+{% else %}
+G1 E5 F120
+G1 E-10 F600
+{% endif %}
+{% endif %}
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=4
+INNER_DISCARD_FILAMENT_BASE_DISCARD
+MOVE_TO_XY_IDLE_POSITION_EXTRUDER
+RESTORE_GCODE_STATE NAME=auto_clean_t3</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_EXIT</td><td>Macro</td><td>Turn off heaters, restore timeout, optionally move Z to 150.<div class="meta"><b>Template inputs:</b> MOVE = 1</div><div class="meta"><b>Direct static calls:</b> TURN_OFF_HEATERS, SET_IDLE_TIMEOUT, G90, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set move = params.MOVE|default(1)|int %}
+TURN_OFF_HEATERS
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes and move%}
+G90
+G1 Z150 F1800
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_HEAT_T0</td><td>Macro</td><td>Select the corresponding tool, move to discard, heat to target.<div class="meta"><b>Template inputs:</b> HEAT_TEMP = 200</div><div class="meta"><b>Direct static calls:</b> T0, MOVE_TO_DISCARD_FILAMENT_POSITION, M109</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set heat_temp = params.HEAT_TEMP|default(200)|float %}
+T0 A0
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M109 T0 A0 S{heat_temp}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_HEAT_T1</td><td>Macro</td><td>Select the corresponding tool, move to discard, heat to target.<div class="meta"><b>Template inputs:</b> HEAT_TEMP = 200</div><div class="meta"><b>Direct static calls:</b> T1, MOVE_TO_DISCARD_FILAMENT_POSITION, M109</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set heat_temp = params.HEAT_TEMP|default(200)|float %}
+T1 A0
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M109 T1 A0 S{heat_temp}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_HEAT_T2</td><td>Macro</td><td>Select the corresponding tool, move to discard, heat to target.<div class="meta"><b>Template inputs:</b> HEAT_TEMP = 200</div><div class="meta"><b>Direct static calls:</b> T2, MOVE_TO_DISCARD_FILAMENT_POSITION, M109</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set heat_temp = params.HEAT_TEMP|default(200)|float %}
+T2 A0
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M109 T2 A0 S{heat_temp}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_HEAT_T3</td><td>Macro</td><td>Select the corresponding tool, move to discard, heat to target.<div class="meta"><b>Template inputs:</b> HEAT_TEMP = 200</div><div class="meta"><b>Direct static calls:</b> T3, MOVE_TO_DISCARD_FILAMENT_POSITION, M109</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set heat_temp = params.HEAT_TEMP|default(200)|float %}
+T3 A0
+MOVE_TO_DISCARD_FILAMENT_POSITION
+M109 T3 A0 S{heat_temp}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_MANUAL_CLEAN_T0</td><td>Macro</td><td>Select tool and move it to the manual-cleaning position.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> T0, SAVE_GCODE_STATE, G90, G0, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+T0 A0
+SAVE_GCODE_STATE NAME=manual_clean_t0
+G90
+G0 Z150 F12000
+G0 X135 Y5 F12000
+RESTORE_GCODE_STATE NAME=manual_clean_t0</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_MANUAL_CLEAN_T1</td><td>Macro</td><td>Select tool and move it to the manual-cleaning position.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> T1, SAVE_GCODE_STATE, G90, G0, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+T1 A0
+SAVE_GCODE_STATE NAME=manual_clean_t1
+G90
+G0 Z150 F12000
+G0 X135 Y5 F12000
+RESTORE_GCODE_STATE NAME=manual_clean_t1</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_MANUAL_CLEAN_T2</td><td>Macro</td><td>Select tool and move it to the manual-cleaning position.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> T2, SAVE_GCODE_STATE, G90, G0, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+T2 A0
+SAVE_GCODE_STATE NAME=manual_clean_t2
+G90
+G0 Z150 F12000
+G0 X135 Y5 F12000
+RESTORE_GCODE_STATE NAME=manual_clean_t2</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_MANUAL_CLEAN_T3</td><td>Macro</td><td>Select tool and move it to the manual-cleaning position.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> T3, SAVE_GCODE_STATE, G90, G0, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+T3 A0
+SAVE_GCODE_STATE NAME=manual_clean_t3
+G90
+G0 Z150 F12000
+G0 X135 Y5 F12000
+RESTORE_GCODE_STATE NAME=manual_clean_t3</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PREHEAT</td><td>Macro</td><td>Set bed and per-tool temperatures; stagger tool heating and extend idle timeout.<div class="meta"><b>Template inputs:</b> BED_TEMP = 55; NOZZLE_TEMP = default_nozzle; T0_TEMP = params.NOZZLE_TEMP|default(default_nozzle); T1_TEMP = params.NOZZLE_TEMP|default(default_nozzle); T2_TEMP = params.NOZZLE_TEMP|default(default_nozzle); T3_TEMP = params.NOZZLE_TEMP|default(default_nozzle)</div><div class="meta"><b>Direct static calls:</b> M140, M104, G4, SET_IDLE_TIMEOUT</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set default_nozzle = 140 %}
+{% set nozzle_temps = {
+&#x27;T0&#x27;: params.T0_TEMP|default(params.NOZZLE_TEMP|default(default_nozzle)),
+&#x27;T1&#x27;: params.T1_TEMP|default(params.NOZZLE_TEMP|default(default_nozzle)),
+&#x27;T2&#x27;: params.T2_TEMP|default(params.NOZZLE_TEMP|default(default_nozzle)),
+&#x27;T3&#x27;: params.T3_TEMP|default(params.NOZZLE_TEMP|default(default_nozzle))
+} %}
+{% set bed_temp = params.BED_TEMP|default(55) %}
+M140 S{bed_temp}
+
+{% for tool in [&#x27;T0&#x27;, &#x27;T1&#x27;, &#x27;T2&#x27;, &#x27;T3&#x27;] %}
+M104 {tool} S{nozzle_temps[tool]} A0
+
+{% if tool in [&#x27;T1&#x27;, &#x27;T2&#x27;] %}
+G4 P4000
+{% endif %}
+{% endfor %}
+SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout_on_pause}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PREHOMING</td><td>Macro</td><td>Stores force_homing flag; empty executable body.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><details><summary>Loaded macro definition</summary><pre>variable_force_homing: True
+gcode:
+</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PRESTART</td><td>Macro</td><td>Turn on cavity LED, invoke offset-calibration preheat and prehoming handlers.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> SET_LED, EXTRUDER_OFFSET_ACTION_PREHEAT, EXTRUDER_OFFSET_ACTION_PREHOMING</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+
+SET_LED LED=cavity_led WHITE=1
+EXTRUDER_OFFSET_ACTION_PREHEAT
+EXTRUDER_OFFSET_ACTION_PREHOMING</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE_T0</td><td>Macro</td><td>Select tool and run XYZ offset calibration; optionally move Z to 150 afterward.<div class="meta"><b>Template inputs:</b> MOVE = 0</div><div class="meta"><b>Direct static calls:</b> T0, XYZ_OFFSET_CALIBRATE, G90, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set move = params.MOVE|default(0)|int %}
+T0 A0
+XYZ_OFFSET_CALIBRATE
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes and move%}
+G90
+G1 Z150 F1800
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE_T1</td><td>Macro</td><td>Select tool and run XYZ offset calibration; optionally move Z to 150 afterward.<div class="meta"><b>Template inputs:</b> MOVE = 0</div><div class="meta"><b>Direct static calls:</b> T1, XYZ_OFFSET_CALIBRATE, G90, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set move = params.MOVE|default(0)|int %}
+T1 A0
+XYZ_OFFSET_CALIBRATE
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes and move%}
+G90
+G1 Z150 F1800
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE_T2</td><td>Macro</td><td>Select tool and run XYZ offset calibration; optionally move Z to 150 afterward.<div class="meta"><b>Template inputs:</b> MOVE = 0</div><div class="meta"><b>Direct static calls:</b> T2, XYZ_OFFSET_CALIBRATE, G90, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set move = params.MOVE|default(0)|int %}
+T2 A0
+XYZ_OFFSET_CALIBRATE
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes and move%}
+G90
+G1 Z150 F1800
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_PROBE_CALIBRATE_T3</td><td>Macro</td><td>Select tool and run XYZ offset calibration; optionally move Z to 150 afterward.<div class="meta"><b>Template inputs:</b> MOVE = 1</div><div class="meta"><b>Direct static calls:</b> T3, XYZ_OFFSET_CALIBRATE, G90, G1</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set move = params.MOVE|default(1)|int %}
+T3 A0
+XYZ_OFFSET_CALIBRATE
+{% if &quot;xyz&quot; in printer.toolhead.homed_axes and move%}
+G90
+G1 Z150 F1800
+{% endif %}</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_WAIT_COOL_T0</td><td>Macro</td><td>Run cavity/part fans, move to cooling position, wait for target temperature and stop fans.<div class="meta"><b>Template inputs:</b> TEMP = 130</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, SET_FAN_SPEED, M106, G90, G0, M109, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set temp = params.TEMP|default(130)|float %}
+SAVE_GCODE_STATE NAME=wait_cool_t0
+SET_FAN_SPEED FAN=cavity_fan SPEED=1
+M106 S255
+G90
+G0 X5 Y140 F12000
+M109 T0 A0 S{temp}
+SET_FAN_SPEED FAN=cavity_fan SPEED=0
+M106 S0
+RESTORE_GCODE_STATE NAME=wait_cool_t0</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_WAIT_COOL_T1</td><td>Macro</td><td>Run cavity/part fans, move to cooling position, wait for target temperature and stop fans.<div class="meta"><b>Template inputs:</b> TEMP = 130</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, SET_FAN_SPEED, M106, G90, G0, M109, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set temp = params.TEMP|default(130)|float %}
+SAVE_GCODE_STATE NAME=wait_cool_t1
+SET_FAN_SPEED FAN=cavity_fan SPEED=1
+M106 S255
+G90
+G0 X5 Y140 F12000
+M109 T1 A0 S{temp}
+SET_FAN_SPEED FAN=cavity_fan SPEED=0
+M106 S0
+RESTORE_GCODE_STATE NAME=wait_cool_t1</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_WAIT_COOL_T2</td><td>Macro</td><td>Run cavity/part fans, move to cooling position, wait for target temperature and stop fans.<div class="meta"><b>Template inputs:</b> TEMP = 130</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, SET_FAN_SPEED, M106, G90, G0, M109, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set temp = params.TEMP|default(130)|float %}
+SAVE_GCODE_STATE NAME=wait_cool_t2
+SET_FAN_SPEED FAN=cavity_fan SPEED=1
+M106 S255
+G90
+G0 X5 Y140 F12000
+M109 T2 A0 S{temp}
+SET_FAN_SPEED FAN=cavity_fan SPEED=0
+M106 S0
+RESTORE_GCODE_STATE NAME=wait_cool_t2</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>_EXTRUDER_OFFSET_ACTION_WAIT_COOL_T3</td><td>Macro</td><td>Run cavity/part fans, move to cooling position, wait for target temperature and stop fans.<div class="meta"><b>Template inputs:</b> TEMP = 130</div><div class="meta"><b>Direct static calls:</b> SAVE_GCODE_STATE, SET_FAN_SPEED, M106, G90, G0, M109, RESTORE_GCODE_STATE</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+{% set temp = params.TEMP|default(130)|float %}
+SAVE_GCODE_STATE NAME=wait_cool_t3
+SET_FAN_SPEED FAN=cavity_fan SPEED=1
+M106 S255
+G90
+G0 X5 Y140 F12000
+M109 T3 A0 S{temp}
+SET_FAN_SPEED FAN=cavity_fan SPEED=0
+M106 S0
+RESTORE_GCODE_STATE NAME=wait_cool_t3</pre></details></td></tr></tbody></table></section><section id="s8"><h2>Flow, pressure advance and resonance calibration <span class="meta">(23)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="0"><td>ACCELEROMETER_DEBUG_READ</td><td>Registered</td><td>Query register (for debugging)</td></tr><tr data-kind="native" data-blank="0"><td>ACCELEROMETER_DEBUG_WRITE</td><td>Registered</td><td>Set register (for debugging)</td></tr><tr data-kind="native" data-blank="0"><td>ACCELEROMETER_MEASURE</td><td>Registered</td><td>Start/stop accelerometer</td></tr><tr data-kind="native" data-blank="0"><td>ACCELEROMETER_QUERY</td><td>Registered</td><td>Query accelerometer for the current values</td></tr><tr data-kind="native" data-blank="0"><td>ACCEL_TIME_MEASURE</td><td>Registered</td><td>measure acceleration time of specified axis</td></tr><tr data-kind="native" data-blank="1"><td>FLOW_APPLY_CALIBRATE_K</td><td>Registered</td><td>Apply calibrated K to a selected physical extruder.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>FLOW_APPLY_CALIBRATE_K EXTRUDER={i}</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>FLOW_CALIBRATE</td><td>Registered</td><td>Calibrate pressure-advance K (registered help explicitly identifies K, not extrusion multiplier).<details><summary>Registered help</summary><pre>start calibrate the factor for pressure advance
+
+    TARGET      -&gt; target extruder name, must specify it
+    TEMP        -&gt; temperature for test
+    MIN         -&gt; min K
+    MAX         -&gt; max K
+    STARTV      -&gt; extrude velocity in prepare phase
+    STARTD      -&gt; extrude distance in prepare phase
+    SLOWV       -&gt; slow velocity in normal phase
+    SLOWD       -&gt; extrude distance in slow velocity
+    FASTV       -&gt; fast velocity in normal phase
+    FASTD       -&gt; extrude distance in fast velocity
+    ACCEL       -&gt; acceleration for extruding
+    LOOP        -&gt; extrude count for one loop
+    ALGORITHM   -&gt; calc algorithm
+    </pre></details></td></tr><tr data-kind="native" data-blank="0"><td>FLOW_MEASURE_K</td><td>Registered</td><td>Measure K in the flow-calibration workflow; registered help is generic acceleration-time text.<details><summary>Registered help</summary><pre>measure acceleration time of specified axis</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>FLOW_RESET_K</td><td>Registered</td><td>Reset calibrated K.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>INNER_APPLY_FLOW_K</td><td>Registered</td><td>Control use of calibrated K for a named extruder.<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div><details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>INNER_APPLY_FLOW_K EXTRUDER={printer.toolhead.extruder} APPLY=1
+INNER_APPLY_FLOW_K EXTRUDER={printer.toolhead.extruder} APPLY=0</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_FLOW_CALIB_END_BASE_DISCARD</td><td>Macro</td><td>End calibration by waiting at 170 C, disabling heating and clearing waste.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> M106, M109, M107, M104, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+M106 S255
+
+M109 S170
+M107
+
+M104 S0
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=3
+INNER_DISCARD_FILAMENT_BASE_DISCARD</pre></details></td></tr><tr data-kind="macro" data-blank="0"><td>INNER_FLOW_MEASURE_END_BASE_DISCARD</td><td>Macro</td><td>End measurement by cooling and clearing waste at discard area.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><div class="meta"><b>Direct static calls:</b> G4, M106, M104, M107, INNER_CUTOFF_BASE_DISCARD, INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD, INNER_DISCARD_FILAMENT_BASE_DISCARD</div><details><summary>Loaded macro definition</summary><pre>gcode:
+
+G4
+M106 S255
+
+M104 S170
+G4 P3000
+M107
+
+INNER_CUTOFF_BASE_DISCARD
+INNER_ROUGHLY_CLEAN_NOZZLE_BASE_DISCARD ACTION=1
+INNER_DISCARD_FILAMENT_BASE_DISCARD</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>MEASURE_AXES_NOISE</td><td>Registered</td><td>Measures noise of all enabled accelerometer chips</td></tr><tr data-kind="native" data-blank="0"><td>SET_EXTRUDER_ROTATION_DISTANCE</td><td>Registered</td><td>Set extruder rotation distance<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_INPUT_SHAPER</td><td>Registered</td><td>Set cartesian parameters for input shaper</td></tr><tr data-kind="native" data-blank="0"><td>SET_PRESSURE_ADVANCE</td><td>Registered</td><td>Set pressure advance parameters<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div></td></tr><tr data-kind="macro" data-blank="0"><td>SHAPER_CALIBRATE</td><td>Macro</td><td>Run base input-shaper calibration, then save configuration without restart.<div class="meta"><b>Template inputs:</b> Additional raw arguments forwarded</div><div class="meta"><b>Direct static calls:</b> SHAPER_CALIBRATE_BASE, SAVE_CONFIG</div><details><summary>Loaded macro definition</summary><pre>rename_existing: SHAPER_CALIBRATE_BASE
+gcode:
+
+SHAPER_CALIBRATE_BASE {rawparams}
+SAVE_CONFIG RESTART=0</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SHAPER_CALIBRATE_BASE</td><td>Registered</td><td>Renamed underlying input-shaper calibration command.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SHAPER_CALIBRATE_BASE {rawparams}</pre></details><details><summary>Registered help</summary><pre>Renamed builtin of &#x27;SHAPER_CALIBRATE&#x27;</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SM_FAST_SHAPER_CALIBRATE</td><td>Registered</td><td>Snapmaker fast input-shaper calibration.<details><summary>Registered help</summary><pre>SM CMD: fastly SHAPER_CALIBRATE</pre></details></td></tr><tr data-kind="native" data-blank="1"><td>SM_PRINT_FLOW_CALIBRATE</td><td>Registered</td><td>Print-preparation flow calibration handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SYNC_EXTRUDER_MOTION</td><td>Registered</td><td>Set extruder stepper motion queue<div class="meta">EXTRUDER selector confirmed in published extruder.py; remaining arguments require matching source.</div></td></tr><tr data-kind="native" data-blank="0"><td>TEST_RESONANCES</td><td>Registered</td><td>Runs the resonance test for a specifed axis</td></tr><tr data-kind="native" data-blank="0"><td>TUNING_TOWER</td><td>Registered</td><td>Tool to adjust a parameter at each Z height</td></tr></tbody></table></section><section id="s9"><h2>Power-loss recovery <span class="meta">(10)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="1"><td>ENABLE_POWER_LOSS</td><td>Registered</td><td>Power-loss detection/recovery control; argument contract not established.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>ENABLE_POWER_LOSS_REPORT_LOG</td><td>Registered</td><td>Enable/disable power loss status report output</td></tr><tr data-kind="native" data-blank="0"><td>QUERY_POWER_LOSS_CHECK_INFO</td><td>Registered</td><td>Query power loss check status</td></tr><tr data-kind="native" data-blank="0"><td>QUERY_POWER_LOSS_FLASH_VALID</td><td>Registered</td><td>Query power loss flash valid status</td></tr><tr data-kind="native" data-blank="0"><td>QUERY_POWER_LOSS_STEPPER_INFO</td><td>Registered</td><td>Query power loss stepper info</td></tr><tr data-kind="native" data-blank="1"><td>SDCARD_PRINT_PL_CLEAR_ENV</td><td>Registered</td><td>Clear power-loss recovery environment/state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>SDCARD_PRINT_PL_RESTORE</td><td>Registered</td><td>Power-loss print recovery handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SET_POWER_LOSS_TRIGGER_TIME</td><td>Registered</td><td>Set power loss trigger time and save to config file</td></tr><tr data-kind="native" data-blank="0"><td>UPDATE_POWER_LOSS_REPORT_INTERVAL</td><td>Registered</td><td>Update power loss report interval</td></tr><tr data-kind="macro" data-blank="0"><td>_PL_SAVE_VARIABLE</td><td>Macro</td><td>Stores power-loss recovery settings (line save interval, Z hop temperature, extrusion/retraction lengths and speeds, movement and cleaning macro names); empty executable body.<div class="meta"><b>Template inputs:</b> No explicit params.* or rawparams in template.</div><details><summary>Loaded macro definition</summary><pre>variable_start_save_line: 5
+variable_z_compensation_value: 0
+variable_save_line_interval: 1000
+variable_z_hop_temp: 140
+variable_pre_extrude_len: 20
+variable_speed_pre_extrude: 10
+variable_retract: 1
+variable_unretract: 1.1
+variable_speed_retract: 30
+variable_speed_unretract: 10
+variable_speed_resume_z: 30
+variable_speed_move: 350
+variable_move_extrude_macro: &quot;MOVE_TO_DISCARD_FILAMENT_POSITION&quot;
+variable_after_extrude_macro: &quot;ROUGHLY_CLEAN_NOZZLE&quot;
+gcode:
+</pre></details></td></tr></tbody></table></section><section id="s10"><h2>Defect detection, diagnostics and system <span class="meta">(28)</span></h2><table><thead><tr><th style="width:31%">Command</th><th style="width:12%">Type</th><th>Purpose / interface notes</th></tr></thead><tbody><tr data-kind="native" data-blank="1"><td>CLEAR_EXCEPTION</td><td>Registered</td><td>Clear exception state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DEFECT_DETECTION_CONFIG</td><td>Registered</td><td>Configure defect detection.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DEFECT_DETECTION_DETECT</td><td>Registered</td><td>Defect-detection handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DEFECT_DETECTION_DETECT_BED</td><td>Registered</td><td>Bed inspection handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DEFECT_DETECTION_DETECT_NOZZLE</td><td>Registered</td><td>Nozzle inspection handler.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DEFECT_DETECTION_START</td><td>Registered</td><td>Start defect-detection workflow.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>DEFECT_DETECT_NOODLE_FIRST</td><td>Registered</td><td>Initial noodle/purge-waste detection handler (firmware spelling preserved).<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>DELETE_EXTRUDER_BACKUP_CONFIG</td><td>Registered</td><td>Delete extruder backup configuration file.<details><summary>Registered help</summary><pre>Delete extruder backup config file</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>DUMP_TMC</td><td>Registered</td><td>Read and display TMC stepper driver registers</td></tr><tr data-kind="native" data-blank="1"><td>ECHO</td><td>Registered</td><td>Echo input.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>FIRMWARE_RESTART</td><td>Registered</td><td>Restart firmware, host, and reload config</td></tr><tr data-kind="native" data-blank="0"><td>HELP</td><td>Registered</td><td>Report the list of available extended G-Code commands</td></tr><tr data-kind="native" data-blank="0"><td>INIT_TMC</td><td>Registered</td><td>Initialize TMC stepper driver registers</td></tr><tr data-kind="native" data-blank="1"><td>M110</td><td>Registered</td><td>Line-number/reset protocol command.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M112</td><td>Registered</td><td>Emergency stop.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>M115</td><td>Registered</td><td>Report firmware information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>QUERY_ADC</td><td>Registered</td><td>Report the last value of an analog pin</td></tr><tr data-kind="native" data-blank="0"><td>QUERY_ADC_CURRENT</td><td>Registered</td><td>Query current ADC current reading</td></tr><tr data-kind="native" data-blank="1"><td>QUERY_ADC_EXCEPT_RECORDER</td><td>Registered</td><td>Query recorded ADC exception information.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>QUERY_EXCEPTION</td><td>Registered</td><td>Query exception state.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="1"><td>RAISE_EXCEPTION</td><td>Registered</td><td>Raise a structured firmware exception.<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>RAISE_EXCEPTION ID={error_id} INDEX={error_index} CODE={error_code} MSG=&#x27;{&quot;%s&quot; % error_message}&#x27; LEVEL=2</pre></details><div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>RESTART</td><td>Registered</td><td>Reload config file and restart host software</td></tr><tr data-kind="native" data-blank="1"><td>RM_EXCEPTION_PERSISTENT_FILE</td><td>Registered</td><td>Remove persisted exception data.<div class="meta">No registered help; full argument contract not established.</div></td></tr><tr data-kind="native" data-blank="0"><td>SAVE_CONFIG</td><td>Registered</td><td>Overwrite config file and restart<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SAVE_CONFIG RESTART=0</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_TMC_CURRENT</td><td>Registered</td><td>Set the current of a TMC driver<details><summary>Calls observed in loaded macros (templates, not standalone examples)</summary><pre>SET_TMC_CURRENT STEPPER=stepper_z CURRENT={HOME_CUR}
+SET_TMC_CURRENT STEPPER=stepper_z CURRENT={RUN_CUR}</pre></details></td></tr><tr data-kind="native" data-blank="0"><td>SET_TMC_FIELD</td><td>Registered</td><td>Set a register field of a TMC driver</td></tr><tr data-kind="native" data-blank="0"><td>STATUS</td><td>Registered</td><td>Report the printer status</td></tr><tr data-kind="native" data-blank="0"><td>UPDATE_DELAYED_GCODE</td><td>Registered</td><td>Update the duration of a delayed_gcode</td></tr></tbody></table></section><h2>Sources and reproduction</h2><p>Primary source: live Moonraker response (configfile.config and gcode.commands). Configuration and command registry do not provide the complete Python implementations or original include-file provenance.</p><pre>curl -s 'http://127.0.0.1:7125/printer/objects/query?configfile=config&amp;gcode=commands'</pre><p><a href="https://github.com/Snapmaker/u1-klipper">Snapmaker U1 Klipper fork</a></p><p><a href="https://github.com/Snapmaker/u1-klipper/blob/main/lava/fluidd.cfg">Stock macro configuration</a></p><p><a href="https://github.com/Snapmaker/u1-klipper/blob/main/lava/printer.cfg">Printer configuration</a></p><p><a href="https://github.com/Snapmaker/u1-klipper/blob/main/lava/xyz_offset_calibration.cfg">Offset macro configuration</a></p><p><a href="https://github.com/Snapmaker/u1-klipper/blob/main/klippy/kinematics/extruder.py">Tool/extruder handler source</a></p><p><a href="https://github.com/Snapmaker/u1-klipper/blob/main/docs/G-Codes.md">Klipper command reference in Snapmaker fork</a></p><footer style="border-top:1px solid #becbd2;margin-top:32px;padding-top:12px;color:#53616c;font-size:13px">Snapmaker U1 · Community reference · Firmware-dependent · Compiled by Eric Nelson</footer><script>const q=document.getElementById('q'),k=document.getElementById('kind'),rows=[...document.querySelectorAll('tbody tr')];function filter(){let term=q.value.toLowerCase().trim(),kind=k.value,n=0;for(const r of rows){let show=(!term||r.textContent.toLowerCase().includes(term))&&(!kind||(kind==='blank'?r.dataset.blank==='1':r.dataset.kind===kind));r.hidden=!show;if(show)n++}for(const s of document.querySelectorAll('section'))s.hidden=![...s.querySelectorAll('tbody tr')].some(r=>!r.hidden);document.getElementById('count').textContent=n+' matching commands'}q.addEventListener('input',filter);k.addEventListener('change',filter);filter()</script></body></html>
